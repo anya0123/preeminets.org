@@ -1,52 +1,65 @@
 # ==============================================================================
-# preeminents.org - Minimal Custom-Code Git Allowlist
-# Only custom website files (preeminent child theme, .htaccess, robots.txt,
-# SQL migrations, DEPLOYMENT.md, and GitHub Actions CI/CD) are tracked.
-# Core OMP runtime, vendor packages, caches, dumps, logs, and config.inc.php
-# stay excluded from Git.
+# preeminents.org - Clean Production Runtime Git Ignore Rules
+# Tracks all public_html runtime application code, plugins/themes, public assets,
+# SQL migrations, DEPLOYMENT.md, and GitHub Actions CI/CD.
+# Excludes live secrets, database dumps, cache/, outside-webroot files/logs,
+# and dev/test/doc clutter.
 # ==============================================================================
 
-# Ignore everything by default
-*
-
-# Root Git & CI/CD files
-!.gitignore
-!.github/
-!.github/workflows/
-!.github/workflows/**
-
-# Deployment docs & SQL migrations
-!preeminents.org/
-!preeminents.org/DEPLOYMENT.md
-!preeminents.org/migrations/
-!preeminents.org/migrations/*.sql
-
-# Custom webroot config & Archive.org child theme
-!preeminents.org/preeminents.org/
-!preeminents.org/preeminents.org/public_html/
-!preeminents.org/preeminents.org/public_html/.htaccess
-!preeminents.org/preeminents.org/public_html/robots.txt
-!preeminents.org/preeminents.org/public_html/plugins/
-!preeminents.org/preeminents.org/public_html/plugins/themes/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/js/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/locale/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/locale/en/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/styles/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/components/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/objects/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/pages/
-!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/**
-
-# Safety excludes (even inside allowed paths)
+# --- Environment & Live Hosting Secrets ---
 **/config.inc.php
+.env
+.env.*
 **/.env
 **/.env.*
-**/.DS_Store
-**/Thumbs.db
-**/*.swp
-**/*.swo
-**/*.log
-**/*.bak
+
+# --- Database Dumps, Archives & Logs ---
+preemine_dsd.sql
+preemine_dsd.json
+TemporaryRorRegistryCache.zip
+*.sql
+!preeminents.org/migrations/*.sql
+*.dump
+*.bak
+*.log
+
+# --- WebEyeSoft / DirectAdmin Directories Outside public_html ---
+preeminents.org/preeminents.org/files/
+preeminents.org/preeminents.org/logs/
+preeminents.org/preeminents.org/stats/
+preeminents.org/preeminents.org/public_ftp/
+preeminents.org/preeminents.org/private_html
+
+# --- OMP Compiled Runtime Caches (regenerated automatically on server) ---
+preeminents.org/preeminents.org/public_html/cache/**
+
+# --- OS / Editor Artifacts ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# --- Dev / Upstream CI / Test Tooling (Not Required at Runtime) ---
+**/node_modules/
+preeminents.org/**/.github/
+preeminents.org/**/.husky/
+preeminents.org/**/cypress/
+preeminents.org/preeminents.org/public_html/docs/
+preeminents.org/preeminents.org/public_html/.eslintrc.cjs
+preeminents.org/preeminents.org/public_html/.php-cs-fixer.php
+preeminents.org/preeminents.org/public_html/.prettierignore
+preeminents.org/preeminents.org/public_html/.scrutinizer.yml
+preeminents.org/preeminents.org/public_html/cypress.config.js
+preeminents.org/preeminents.org/public_html/cypress.travis.env.json
+preeminents.org/preeminents.org/public_html/jsconfig.json
+preeminents.org/preeminents.org/public_html/phpdoc.dist.xml
+preeminents.org/preeminents.org/public_html/schemaspy.properties
+preeminents.org/preeminents.org/public_html/vite.config.frontend.js
+preeminents.org/preeminents.org/public_html/vite.config.js
+preeminents.org/preeminents.org/public_html/lib/pkp/.php-cs-fixer.php
+preeminents.org/preeminents.org/public_html/lib/pkp/.php_cs_rules
+preeminents.org/preeminents.org/public_html/**/vendor/**/tests/
+preeminents.org/preeminents.org/public_html/**/vendor/**/Tests/
