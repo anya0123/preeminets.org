@@ -114,7 +114,7 @@ Edit `/home/preemine/domains/preeminents.org/public_html/config.inc.php` directl
 
 ---
 
-## 8. GitHub CI Validation & VS Code SFTP Deployment
+## 8. GitHub CI Validation & VS Code FTPS Deployment
 
 The workspace tracks all clean `public_html/` runtime code, `plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, `public/`, `migrations/*.sql`, and `DEPLOYMENT.md` in Git (`anya0123/preeminets.org`), while keeping `config.inc.php`, `cache/`, `files/`, logs, dumps, and `.vscode/sftp.json` out of Git.
 
@@ -123,10 +123,22 @@ The workspace tracks all clean `public_html/` runtime code, `plugins/themes/pree
 - Runs automatically on `push` and `pull_request` to `main` via `.github/workflows/ci.yml` (**no GitHub FTP/SFTP secrets required**).
 - Verifies secret/cache safety, required deliverables, PHP `8.2` syntax (`php -l`), XML manifests (`version.xml`, `settings.xml`), JavaScript syntax (`node --check`), and LESS compilation (`fonts.less` + `preeminent.less`).
 
-### B. Deploying to WebEyeSoft via VS Code `.vscode/sftp.json`
+### B. Deploying via VS Code `.vscode/sftp.json` (InfinityFree FTPS)
 
-1. `.vscode/sftp.json` is preconfigured for SFTP (`ftp.preeminents.org`, port `22`, user `preemine`) with `"context": "preeminents.org/preeminents.org/public_html"` and `"remotePath": "/home/preemine/domains/preeminents.org/public_html"` *(protected `ignore` list prevents overwriting `config.inc.php` or `cache/`)*.
-2. In VS Code, right-click **`plugins/themes/preeminent`**, **`.htaccess`**, and **`robots.txt`** inside `preeminents.org/preeminents.org/public_html/` and choose **Upload** (or run **SFTP: Upload Folder / File** from the Command Palette `Ctrl+Shift+P` and enter your SSH/SFTP password when prompted).
-   - If your SFTP session is chrooted inside `/home/preemine/`, change `"remotePath"` in `.vscode/sftp.json` to `"/domains/preeminents.org/public_html"`.
-   - Set `"uploadOnSave": true` in `.vscode/sftp.json` if you want edits inside `public_html/` to upload automatically on save.
-3. After uploading theme/LESS edits, clear `cache/*.css` and `cache/t_compile/*.php` on WebEyeSoft (Section 4 step 3) and apply the SQL migrations if this is the initial theme rollout.
+1. Open `.vscode/sftp.json` and replace `<your-if0_xxxxxxxx-ftp-username>` with your **InfinityFree FTP Username** (shown under **Account → FTP Details** in the InfinityFree Client Area; host is `ftpupload.net`, protocol `ftp`, port `21`, `"secure": true`).
+   - Use `"remotePath": "/htdocs"` for your account's primary domain, or `"/<yourdomain.com>/htdocs"` if hosting an addon domain.
+2. In VS Code Explorer (`preeminents.org/preeminents.org/public_html/`), right-click and upload runtime folders/files (`.vscode/sftp.json` automatically ignores `config.inc.php`, `cache`, `Sun-ExtA.ttf`, and `Sun-ExtB.ttf`). Enter your InfinityFree hosting account FTP password when VS Code prompts.
+   - Set `"uploadOnSave": true` in `.vscode/sftp.json` only after your initial upload completes cleanly.
+
+---
+
+## 9. InfinityFree Migration & OMP 3.5.0-3 Compatibility Notes
+
+InfinityFree free hosting enforces strict platform limits compared to cPanel/DirectAdmin VPS or shared hosting — verify these before switching live DNS:
+
+1. **No SSH / SFTP (`port 22`):** InfinityFree only allows **FTP / Explicit FTPS** via `ftpupload.net` on port `21`.
+2. **Everything must live inside `/htdocs/`:** InfinityFree deletes files placed outside `htdocs/`. Set OMP's `files_dir` inside `config.inc.php` to your `htdocs/omp_files` path (for example `/home/vol.../htdocs/omp_files`) and upload `files/presses/` there — `.htaccess` already blocks direct HTTP requests to `/files` and `/omp_files`.
+3. **10 MB max file size & 30,000 inode caps:** `lib/pkp/lib/vendor/mpdf/mpdf/ttfonts/Sun-ExtA.ttf` (`21.93 MB`) and `Sun-ExtB.ttf` (`16.82 MB`) exceed InfinityFree's 10 MB per-file limit and are excluded in `.vscode/sftp.json`. Keep `cache/` and `scheduledTaskLogs` cleaned so total files stay well below 30,000 inodes.
+4. **Locked PHP extensions (`platform_check.php`):** OMP 3.5.0-3 requires PHP `8.2+` with `bcmath`, `curl`, `dom`, `fileinfo`, `filter`, `ftp`, `gd`, `hash`, `intl`, `json`, `libxml`, `openssl`, `pcre`, `session`, `tokenizer`, `xml`, `zip`, and `zlib`. InfinityFree free tier locks `php.ini` and extension toggles — test `index.php` first before moving DNS; if `platform_check.php` reports a missing extension (`intl`, `ftp`, `fileinfo`, etc.), OMP 3.5 cannot run on that free node without upgrading or switching hosts.
+5. **MySQL & `config.inc.php`:** Update `[database]` `host` (for example `sqlXXX.infinityfree.com`), `username`, `password`, and `name` from **InfinityFree Control Panel → MySQL Databases**, import your database + `migrations/01_cleanup_and_theme.sql` + `migrations/02_seo_metadata.sql` via InfinityFree phpMyAdmin, and ensure `htdocs/cache/` (`t_cache/`, `t_compile/`, `t_config/`, `_db/`, `HTML/`, `URI/`, `opcache/`) folders exist.
+6. **API / Crawler / Sitemap note:** InfinityFree free tier injects a browser JS challenge cookie (`?i=1`) that blocks non-browser clients (curl, external sitemaps, OAI-PMH harvesters) unless Cloudflare/custom DNS is configured carefully.

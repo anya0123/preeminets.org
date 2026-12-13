@@ -17,7 +17,7 @@ DirectoryIndex index.php
     RewriteEngine On
 
     # Block direct access to internal directories
-    RewriteRule ^(cache|dbscripts|docs|jobs|schemas|tools|lib/pkp/tools|lib/pkp/tests)(/|$) - [F,L]
+    RewriteRule ^(cache|dbscripts|docs|files|omp_files|jobs|schemas|tools|lib/pkp/tools|lib/pkp/tests)(/|$) - [F,L]
 
     # Route /sitemap.xml to OMP dynamic XML sitemap index
     RewriteRule ^sitemap\.xml$ index.php/index/sitemap [L]
