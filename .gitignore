@@ -1,0 +1,52 @@
+# ==============================================================================
+# preeminents.org - Minimal Custom-Code Git Allowlist
+# Only custom website files (preeminent child theme, .htaccess, robots.txt,
+# SQL migrations, DEPLOYMENT.md, and GitHub Actions CI/CD) are tracked.
+# Core OMP runtime, vendor packages, caches, dumps, logs, and config.inc.php
+# stay excluded from Git.
+# ==============================================================================
+
+# Ignore everything by default
+*
+
+# Root Git & CI/CD files
+!.gitignore
+!.github/
+!.github/workflows/
+!.github/workflows/**
+
+# Deployment docs & SQL migrations
+!preeminents.org/
+!preeminents.org/DEPLOYMENT.md
+!preeminents.org/migrations/
+!preeminents.org/migrations/*.sql
+
+# Custom webroot config & Archive.org child theme
+!preeminents.org/preeminents.org/
+!preeminents.org/preeminents.org/public_html/
+!preeminents.org/preeminents.org/public_html/.htaccess
+!preeminents.org/preeminents.org/public_html/robots.txt
+!preeminents.org/preeminents.org/public_html/plugins/
+!preeminents.org/preeminents.org/public_html/plugins/themes/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/js/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/locale/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/locale/en/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/styles/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/components/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/objects/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/templates/frontend/pages/
+!preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/**
+
+# Safety excludes (even inside allowed paths)
+**/config.inc.php
+**/.env
+**/.env.*
+**/.DS_Store
+**/Thumbs.db
+**/*.swp
+**/*.swo
+**/*.log
+**/*.bak

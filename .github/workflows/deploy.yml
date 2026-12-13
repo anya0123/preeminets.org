@@ -1,0 +1,187 @@
+name: Validate & Deploy preeminents.org (WebEyeSoft)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'preeminents.org/preeminents.org/public_html/plugins/themes/preeminent/**'
+      - 'preeminents.org/preeminents.org/public_html/.htaccess'
+      - 'preeminents.org/preeminents.org/public_html/robots.txt'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-preeminents-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WEBROOT: preeminents.org/preeminents.org/public_html
+  THEME_DIR: preeminents.org/preeminents.org/public_html/plugins/themes/preeminent
+
+jobs:
+  validate:
+    name: Validate Custom Theme, Config & Repo Safety
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: xml
+          tools: none
+
+      - name: Guard against tracked secrets, dumps, or OS junk
+        run: |
+          if git ls-files | grep -E '(^|/)(config\.inc\.php|\.env(\..+)?)$|\.(dump|bak|log)$|(^|/)preemine_dsd\.(sql|json)$'; then
+            echo "::error::Sensitive config file or database dump is tracked in Git. Remove it before deploying."
+            exit 1
+          fi
+
+      - name: Verify required custom deliverables exist
+        run: |
+          for req in \
+            "$WEBROOT/.htaccess" \
+            "$WEBROOT/robots.txt" \
+            "$THEME_DIR/PreeminentPlugin.php" \
+            "$THEME_DIR/version.xml" \
+            "$THEME_DIR/settings.xml" \
+            "$THEME_DIR/styles/preeminent.less" \
+            "$THEME_DIR/styles/fonts.less" \
+            "$THEME_DIR/js/preeminent.js"; do
+            test -s "$req" || { echo "::error::Missing or empty required file: $req"; exit 1; }
+          done
+
+      - name: Lint Preeminent theme PHP files
+        run: |
+          find "$THEME_DIR" -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Validate XML manifests (version.xml and settings.xml)
+        run: |
+          php -r '
+            libxml_use_internal_errors(true);
+            foreach (["version.xml", "settings.xml"] as $manifest) {
+              $path = getenv("THEME_DIR") . "/" . $manifest;
+              $xml = simplexml_load_file($path);
+              if ($xml === false) {
+                foreach (libxml_get_errors() as $err) {
+                  fwrite(STDERR, "$manifest: " . $err->message);
+                }
+                exit(1);
+              }
+              echo "XML OK: $manifest\n";
+            }
+          '
+
+      - name: Syntax-check theme JavaScript
+        run: |
+          find "$THEME_DIR" -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
+  deploy:
+    name: Deploy Custom Theme & Config to WebEyeSoft
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify FTP configuration and normalize paths
+        id: ftp_config
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          RAW_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          RAW_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          RAW_PORT: ${{ vars.FTP_PORT || '21' }}
+          RAW_SECURITY: ${{ vars.FTP_SECURITY || 'loose' }}
+        run: |
+          missing=0
+          for var_name in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!var_name}" ]; then
+              echo "::error::Missing required GitHub secret: $var_name (configure under Settings -> Secrets and variables -> Actions)."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            exit 1
+          fi
+
+          dir="$RAW_SERVER_DIR"
+          case "$dir" in
+            .|./|"")
+              dir="./"
+              ;;
+            *)
+              dir="${dir%/}/"
+              ;;
+          esac
+
+          echo "server_dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "protocol=$RAW_PROTOCOL" >> "$GITHUB_OUTPUT"
+          echo "port=$RAW_PORT" >> "$GITHUB_OUTPUT"
+          echo "security=$RAW_SECURITY" >> "$GITHUB_OUTPUT"
+          echo "Target: $dir ($RAW_PROTOCOL:$RAW_PORT, security=$RAW_SECURITY)"
+
+      - name: Sync Preeminent theme to WebEyeSoft
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ steps.ftp_config.outputs.port }}
+          protocol: ${{ steps.ftp_config.outputs.protocol }}
+          security: ${{ steps.ftp_config.outputs.security }}
+          local-dir: ./${{ env.THEME_DIR }}/
+          server-dir: ${{ steps.ftp_config.outputs.server_dir }}plugins/themes/preeminent/
+          state-name: .ftp-deploy-sync-state-preeminent.json
+          exclude: |
+            **/.git*
+            **/.DS_Store
+
+      - name: Upload root .htaccess and robots.txt via FTP/FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          SERVER_DIR: ${{ steps.ftp_config.outputs.server_dir }}
+          PROTOCOL: ${{ steps.ftp_config.outputs.protocol }}
+          PORT: ${{ steps.ftp_config.outputs.port }}
+          SECURITY: ${{ steps.ftp_config.outputs.security }}
+        run: |
+          scheme="ftp"
+          curl_args=(--fail --show-error --silent --ftp-create-dirs --user "$FTP_USERNAME:$FTP_PASSWORD")
+
+          if [ "$PROTOCOL" = "ftps" ]; then
+            curl_args+=(--ssl-reqd)
+          elif [ "$PROTOCOL" = "ftps-legacy" ]; then
+            scheme="ftps"
+            curl_args+=(--ssl-reqd)
+          fi
+
+          if [ "$SECURITY" != "strict" ] && [ "$PROTOCOL" != "ftp" ]; then
+            curl_args+=(-k)
+          fi
+
+          remote_prefix="${SERVER_DIR#./}"
+          if [ "$remote_prefix" = "/" ]; then
+            remote_prefix=""
+          fi
+
+          for file in .htaccess robots.txt; do
+            remote_url="${scheme}://${FTP_SERVER}:${PORT}/${remote_prefix}${file}"
+            curl "${curl_args[@]}" -T "$WEBROOT/$file" "$remote_url"
+            echo "Uploaded $file -> ${remote_prefix}${file}"
+          done

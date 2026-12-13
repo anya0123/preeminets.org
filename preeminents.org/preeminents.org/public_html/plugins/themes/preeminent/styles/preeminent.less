@@ -1,0 +1,2772 @@
+/**
+ * @file plugins/themes/preeminent/styles/preeminent.less
+ *
+ * Internet Archive (archive.org) visual design system adapted for OMP 3.5.0-3.
+ */
+
+@ia-charcoal: #222222;
+@ia-charcoal-dark: #181818;
+@ia-charcoal-soft: #2E2E2E;
+@ia-paper: #F4F3EF;
+@ia-white: #FFFFFF;
+@ia-border: #DCDCDC;
+@ia-border-dark: #C8C6C0;
+@ia-ink: #222222;
+@ia-muted: #666666;
+@ia-blue: #0071B3;
+@ia-blue-hover: #005587;
+@ia-amber: #C97A16;
+@ia-theater: #1B1B1B;
+
+html {
+	scroll-behavior: smooth;
+}
+
+html,
+body {
+	background: @ia-paper;
+	color: @ia-ink;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.pkp_structure_page {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+// =====================================================================
+// 1. Archive.org Dark Charcoal Top Utility Bar
+// =====================================================================
+.archive_topbar.pkp_structure_head {
+	background: @ia-charcoal;
+	border-bottom: 1px solid #0E0E0E;
+	color: #FFFFFF;
+	position: relative;
+	z-index: 1000;
+}
+
+.archive_topbar_inner.pkp_head_wrapper {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1260px;
+	margin: 0 auto;
+	padding: 0 16px;
+	position: relative;
+
+	@media (min-width: @screen-desktop) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20px;
+		min-height: 54px;
+		padding: 0 24px;
+	}
+}
+
+.archive_brand_group.pkp_site_name_wrapper {
+	height: 52px;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	align-items: center;
+
+	@media (min-width: @screen-desktop) {
+		height: 54px;
+		flex: 0 0 auto;
+	}
+}
+
+.archive_brand.pkp_site_name {
+	position: static;
+	width: auto;
+	left: auto;
+	right: auto;
+	margin: 0;
+	padding: 0 0 0 48px;
+	font-size: 15px;
+	line-height: 1;
+	background: transparent;
+	overflow: visible;
+
+	@media (min-width: @screen-desktop) {
+		padding-left: 0;
+	}
+
+	.archive_brand_link {
+		display: inline-flex;
+		align-items: center;
+		gap: 9px;
+		padding: 6px 2px;
+		color: #FFFFFF;
+		text-decoration: none;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		font-size: 14px;
+
+		&:hover,
+		&:focus {
+			color: #FFFFFF;
+			text-decoration: none;
+			opacity: 0.9;
+		}
+	}
+
+	.archive_pillars_svg {
+		flex: 0 0 auto;
+		color: #FFFFFF;
+	}
+
+	.archive_brand_tld {
+		color: #A3A3A3;
+		font-weight: 400;
+	}
+}
+
+.pkp_site_nav_toggle {
+	height: 52px;
+	width: 48px;
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid #FFFFFF;
+		outline-offset: -3px;
+	}
+}
+
+.archive_nav_shell.pkp_site_nav_menu {
+	background: @ia-charcoal-dark;
+
+	@media (max-width: (@screen-desktop - 1)) {
+		border-top: 1px solid #383838;
+		padding: 14px 18px 18px;
+		box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+
+		a {
+			padding: 8px 0;
+			color: #EAEAEA;
+			font-size: 14px;
+		}
+	}
+
+	@media (min-width: @screen-desktop) {
+		display: flex !important;
+		align-items: center;
+		justify-content: space-between;
+		flex: 1 1 auto;
+		position: static;
+		background: transparent;
+		padding: 0;
+		gap: 16px;
+	}
+}
+
+.archive_nav_shell .pkp_navigation_primary_row {
+	@media (min-width: @screen-desktop) {
+		flex: 1 1 auto;
+		display: flex;
+		align-items: center;
+	}
+}
+
+.archive_nav_shell .pkp_navigation_primary_wrapper {
+	width: auto;
+	margin: 0;
+	padding: 0;
+
+	@media (min-width: @screen-desktop) {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+}
+
+.archive_nav_shell .pkp_navigation_primary {
+	max-width: none;
+
+	@media (min-width: @screen-desktop) {
+		display: flex;
+		align-items: center;
+		flex-wrap: nowrap;
+	}
+
+	> li > a {
+		color: #D4D4D4;
+		font-size: 12px;
+		font-weight: 600;
+		white-space: nowrap;
+		border-bottom: 2px solid transparent;
+
+		@media (min-width: @screen-desktop) {
+			margin: 0 1px;
+			padding: 15px 8px;
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		&:hover,
+		&:focus {
+			color: #FFFFFF;
+			background: rgba(255, 255, 255, 0.06);
+			border-bottom-color: #FFFFFF;
+			text-decoration: none;
+		}
+
+		.fa {
+			font-size: 13px;
+			color: #A3A3A3;
+		}
+
+		&:hover .fa {
+			color: #FFFFFF;
+		}
+	}
+
+	// Dropdown readability on dark bar
+	ul {
+		background: #FFFFFF;
+		border: 1px solid @ia-border-dark;
+		box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+
+		a {
+			color: @ia-ink;
+			font-size: 13px;
+			padding: 9px 14px;
+
+			&:hover,
+			&:focus {
+				background: @ia-paper;
+				color: @ia-blue;
+				border-left-color: @ia-blue;
+			}
+		}
+	}
+}
+
+.archive_nav_shell .pkp_navigation_search_wrapper {
+	@media (min-width: @screen-desktop) {
+		float: none;
+		margin: 0 0 0 6px;
+		padding: 0;
+		border: 0;
+
+		a {
+			margin: 0;
+			padding: 15px 10px;
+			font-size: 12.5px;
+			font-weight: 600;
+			color: #D4D4D4;
+
+			&:hover,
+			&:focus {
+				color: #FFFFFF;
+				background: rgba(255, 255, 255, 0.06);
+				border-bottom-color: #FFFFFF;
+			}
+		}
+	}
+}
+
+.archive_nav_utilities {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid #383838;
+
+	@media (min-width: @screen-desktop) {
+		flex-direction: row;
+		align-items: center;
+		gap: 14px;
+		margin-top: 0;
+		padding-top: 0;
+		border-top: 0;
+		flex: 0 0 auto;
+	}
+
+	.archive_upload_cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 12px;
+		border-radius: 4px;
+		background: #363636;
+		border: 1px solid #4A4A4A;
+		color: #FFFFFF;
+		font-size: 12px;
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover,
+		&:focus {
+			background: #484848;
+			color: #FFFFFF;
+			text-decoration: none;
+		}
+	}
+
+	.pkp_navigation_user_wrapper {
+		position: static;
+		left: auto;
+		top: auto;
+		transform: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		text-align: left;
+
+		.pkp_navigation_user {
+			width: auto;
+			margin: 0;
+			padding: 0;
+			border: 0;
+
+			> li > a {
+				color: #D4D4D4;
+				font-size: 12.5px;
+				font-weight: 600;
+				padding: 6px 8px;
+
+				&:hover,
+				&:focus {
+					color: #FFFFFF;
+					background: rgba(255, 255, 255, 0.08);
+					border-radius: 4px;
+					text-decoration: none;
+				}
+			}
+
+			> li:last-child > a {
+				margin-right: 0;
+			}
+		}
+	}
+}
+
+// =====================================================================
+// 2. Page Content Scaffold (Left Facet Rail + Right Main Area)
+// =====================================================================
+.pkp_structure_content {
+	box-sizing: border-box;
+	flex: 1 0 auto;
+	width: 100%;
+	max-width: 1260px;
+	margin: 0 auto;
+	padding: 20px 16px 40px;
+
+	@media (min-width: @screen-desktop) {
+		display: flex;
+		align-items: flex-start;
+		gap: 24px;
+		padding: 24px 24px 48px;
+	}
+}
+
+.pkp_structure_main {
+	box-sizing: border-box;
+	background: transparent;
+	border: 0;
+	padding: 0;
+	float: none;
+
+	&:before,
+	&:after {
+		display: none !important;
+		content: none !important;
+	}
+
+	@media (min-width: @screen-desktop) {
+		flex: 1 1 auto;
+		min-width: 0;
+		width: auto;
+		padding: 0;
+	}
+
+	&:first-child:last-child {
+		@media (min-width: @screen-desktop) {
+			float: none;
+			margin: 0;
+			width: 100%;
+		}
+	}
+}
+
+// White archival panel for every non-root-home page (collections, catalog, book, search, login, register, docs)
+body.is_archive_subpage .pkp_structure_main {
+	background: @ia-white;
+	border: 1px solid @ia-border;
+	border-radius: 4px;
+	padding: 20px;
+
+	@media (min-width: @screen-tablet) {
+		padding: 26px 30px;
+	}
+}
+
+// Neutralize DefaultTheme negative-margin bleed rules and dated beveled buttons
+.pkp_page_index .homepage_image,
+.pkp_page_index .additional_content,
+.page_search .cmp_search,
+.cmp_announcements.cmp_announcements,
+.page_catalog .pkp_series_nav_menu,
+.page_catalog_category .subcategories {
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+}
+
+.pkp_page_index .homepage_image {
+	margin-top: 0 !important;
+	margin-bottom: 24px;
+	border-radius: 4px;
+	overflow: hidden;
+	border: 1px solid @ia-border;
+}
+
+.pkp_page_index .additional_content {
+	padding: 20px 0 0 !important;
+	margin-top: 24px;
+	border-top: 1px solid @ia-border;
+}
+
+.cmp_button,
+.cmp_download_link,
+.cmp_form .buttons button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: auto;
+	padding: 8px 16px;
+	background: @ia-blue;
+	border: 1px solid @ia-blue;
+	border-radius: 4px;
+	box-shadow: none;
+	text-shadow: none;
+	font-family: @font;
+	font-size: 13px;
+	line-height: 1.4;
+	font-weight: 600;
+	color: #FFFFFF;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.14s ease, border-color 0.14s ease;
+
+	&:hover,
+	&:focus {
+		background: @ia-blue-hover;
+		border-color: @ia-blue-hover;
+		color: #FFFFFF;
+		box-shadow: none;
+		text-decoration: none;
+	}
+}
+
+.pkp_navigation_primary .archive_nav_svg,
+.archive_topbar_search {
+	flex: 0 0 auto;
+}
+
+// Left-hand Faceted Sidebar (archive.org convention)
+.pkp_structure_sidebar {
+	box-sizing: border-box;
+	margin-top: 20px;
+
+	@media (min-width: @screen-desktop) {
+		order: -1;
+		float: none;
+		flex: 0 0 265px;
+		width: 265px;
+		margin-top: 0;
+	}
+
+	.pkp_block {
+		background: @ia-white;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+		padding: 16px 18px;
+		margin-bottom: 16px;
+
+		.title {
+			font-family: @font;
+			font-size: 11.5px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: @ia-muted;
+			border-bottom: 1px solid @ia-border;
+			padding-bottom: 8px;
+			margin-bottom: 12px;
+		}
+
+		.content a {
+			color: @ia-ink;
+			font-size: 13px;
+
+			&:hover,
+			&:focus {
+				color: @ia-blue;
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.pkp_block.block_make_submission .content a,
+	.block_make_submission a {
+		display: block;
+		width: 100%;
+		box-sizing: border-box;
+		text-align: center;
+		background: @ia-charcoal;
+		border: 1px solid @ia-charcoal;
+		color: #FFFFFF;
+		text-shadow: none;
+		box-shadow: none;
+		border-radius: 4px;
+		padding: 9px 14px;
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover,
+		&:focus {
+			background: @ia-blue;
+			border-color: @ia-blue;
+			color: #FFFFFF;
+			text-decoration: none;
+		}
+	}
+}
+
+// =====================================================================
+// 3. Root Portal: Archive.org Centered Search + Media Strip + Shelves
+// =====================================================================
+.archive_portal {
+	.archive_masthead {
+		background: @ia-white;
+		border: 1px solid @ia-border;
+		border-top: 3px solid @ia-charcoal;
+		border-radius: 4px;
+		padding: 28px 20px 22px;
+		text-align: center;
+		margin-bottom: 24px;
+
+		@media (min-width: @screen-tablet) {
+			padding: 34px 36px 26px;
+		}
+	}
+
+	.archive_masthead_logo {
+		margin-bottom: 10px;
+
+		img {
+			max-height: 54px;
+			width: auto;
+			height: auto;
+			display: inline-block;
+		}
+	}
+
+	.archive_eyebrow {
+		display: inline-block;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: @ia-muted;
+		margin-bottom: 6px;
+	}
+
+	.archive_masthead_title {
+		font-family: @font-heading;
+		font-size: 1.9rem;
+		line-height: 1.2;
+		margin: 0 0 8px;
+		color: @ia-ink;
+
+		@media (min-width: @screen-tablet) {
+			font-size: 2.25rem;
+		}
+	}
+
+	.archive_masthead_tagline {
+		max-width: 660px;
+		margin: 0 auto 20px;
+		color: @ia-muted;
+		font-size: 14px;
+	}
+
+	.archive_search_box {
+		display: flex;
+		align-items: center;
+		max-width: 640px;
+		margin: 0 auto 22px;
+		background: @ia-white;
+		border: 2px solid @ia-charcoal;
+		border-radius: 24px;
+		overflow: hidden;
+		padding-left: 16px;
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+		.archive_search_icon {
+			color: @ia-muted;
+			font-size: 15px;
+			margin-right: 10px;
+		}
+
+		input[type="search"] {
+			flex: 1 1 auto;
+			min-width: 0;
+			border: 0;
+			outline: 0;
+			height: 42px;
+			font-size: 14px;
+			color: @ia-ink;
+			background: transparent;
+		}
+
+		.archive_search_submit {
+			background: @ia-charcoal;
+			color: #FFFFFF;
+			border: 0;
+			height: 42px;
+			padding: 0 22px;
+			font-size: 13px;
+			font-weight: 700;
+			letter-spacing: 0.04em;
+			cursor: pointer;
+			transition: background-color 0.15s ease;
+
+			&:hover,
+			&:focus {
+				background: @ia-blue;
+			}
+		}
+	}
+
+	.archive_media_strip {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 14px 22px;
+		margin-bottom: 18px;
+	}
+
+	.archive_media_btn {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 5px;
+		text-decoration: none;
+		color: @ia-ink;
+		padding: 4px 8px;
+		border-radius: 6px;
+		transition: transform 0.14s ease;
+
+		&:hover,
+		&:focus {
+			text-decoration: none;
+			transform: translateY(-2px);
+
+			.archive_media_circle {
+				background: @ia-charcoal;
+				color: #FFFFFF;
+				border-color: @ia-charcoal;
+			}
+		}
+
+		&.is-active .archive_media_circle {
+			background: @ia-blue;
+			color: #FFFFFF;
+			border-color: @ia-blue;
+		}
+	}
+
+	.archive_media_circle {
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		border: 1px solid @ia-border-dark;
+		background: @ia-paper;
+		color: @ia-charcoal;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 18px;
+		transition: background-color 0.15s ease, color 0.15s ease;
+	}
+
+	.archive_media_label {
+		font-size: 12px;
+		font-weight: 600;
+		color: @ia-ink;
+	}
+
+	.archive_media_count {
+		font-size: 11px;
+		color: @ia-muted;
+	}
+
+	.archive_stats_bar {
+		display: inline-flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+		padding: 6px 16px;
+		border-radius: 999px;
+		background: @ia-paper;
+		border: 1px solid @ia-border;
+		font-size: 12px;
+		color: @ia-muted;
+
+		strong {
+			color: @ia-ink;
+		}
+	}
+
+	// Section headers shared by Texts Shelf, Top Collections, About
+	.archive_section_header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 16px;
+		padding-bottom: 10px;
+		border-bottom: 1px solid @ia-border;
+
+		h2 {
+			position: static !important;
+			left: auto !important;
+			clip: auto !important;
+			width: auto !important;
+			height: auto !important;
+			overflow: visible !important;
+			margin: 0;
+			font-family: @font-heading;
+			font-size: 1.35rem;
+			font-weight: 700;
+			color: @ia-ink;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+
+			.fa {
+				color: @ia-muted;
+				font-size: 1.1rem;
+			}
+		}
+
+		.archive_count_pill {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			padding: 1px 8px;
+			border-radius: 999px;
+			background: @ia-charcoal;
+			color: #FFFFFF;
+			font-family: @font;
+			font-size: 11px;
+			font-weight: 700;
+		}
+
+		.archive_section_more {
+			font-size: 13px;
+			font-weight: 600;
+			color: @ia-blue;
+			text-decoration: none;
+
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.archive_items_shelf,
+	.archive_collections_section,
+	.archive_about_box {
+		background: @ia-white;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+		padding: 22px 20px;
+		margin-bottom: 24px;
+
+		@media (min-width: @screen-tablet) {
+			padding: 24px 28px;
+		}
+	}
+
+	.archive_filter_controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 20px;
+	}
+
+	.archive_filter_tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.archive_tab {
+		border: 1px solid @ia-border-dark;
+		background: @ia-paper;
+		color: @ia-ink;
+		padding: 6px 12px;
+		border-radius: 4px;
+		font-size: 12.5px;
+		font-weight: 600;
+		cursor: pointer;
+		transition: background-color 0.14s ease, color 0.14s ease;
+
+		&:hover {
+			background: #E8E6E0;
+		}
+
+		&.is-active {
+			background: @ia-charcoal;
+			border-color: @ia-charcoal;
+			color: #FFFFFF;
+		}
+	}
+
+	.archive_collection_search {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		background: @ia-white;
+		border: 1px solid @ia-border-dark;
+		border-radius: 4px;
+		padding: 0 10px;
+		min-width: 220px;
+
+		.fa {
+			color: @ia-muted;
+			font-size: 12px;
+		}
+
+		input {
+			border: 0;
+			outline: 0;
+			height: 32px;
+			font-size: 13px;
+			width: 100%;
+		}
+	}
+
+	// Dense Archive.org 4-Column Collection Tiles Grid
+	ul.archive_collection_grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 18px;
+
+		@media (min-width: @screen-tablet) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		@media (min-width: @screen-desktop) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		@media (min-width: 1180px) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		> li.archive_collection_tile {
+			box-sizing: border-box;
+			float: none;
+			width: auto;
+			margin: 0;
+			padding: 0;
+			background: @ia-white;
+			border: 1px solid @ia-border;
+			border-radius: 4px;
+			display: flex;
+			flex-direction: column;
+			overflow: hidden;
+			transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+			&:hover {
+				border-color: #999999;
+				box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+			}
+
+			.archive_collection_thumb_link {
+				display: block;
+				text-decoration: none;
+			}
+
+			.archive_collection_thumb {
+				height: 140px;
+				background: @ia-paper;
+				border-bottom: 1px solid @ia-border;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 12px;
+				box-sizing: border-box;
+
+				img {
+					max-height: 116px;
+					max-width: 100%;
+					width: auto;
+					height: auto;
+					object-fit: contain;
+				}
+
+				.archive_placeholder_icon {
+					font-size: 36px;
+					color: #999999;
+				}
+			}
+
+			.archive_collection_body {
+				padding: 14px;
+				display: flex;
+				flex-direction: column;
+				flex: 1 1 auto;
+			}
+
+			.archive_collection_meta {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				margin-bottom: 8px;
+			}
+
+			h3 {
+				margin: 0 0 8px;
+				font-family: @font-heading;
+				font-size: 14.5px;
+				line-height: 1.35;
+				font-weight: 700;
+
+				a {
+					color: @ia-ink;
+					text-decoration: none;
+
+					&:hover,
+					&:focus {
+						color: @ia-blue;
+						text-decoration: underline;
+					}
+				}
+			}
+
+			.description {
+				font-size: 12.5px;
+				line-height: 1.5;
+				color: @ia-muted;
+				margin-bottom: 12px;
+				display: -webkit-box;
+				-webkit-line-clamp: 3;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+
+				h1, h2, h3, h4 {
+					font-size: 12.5px;
+					margin: 0 0 4px;
+					color: @ia-ink;
+				}
+
+				p {
+					margin: 0 0 6px;
+					font-size: 12.5px;
+					line-height: 1.5;
+
+					&:last-child {
+						margin-bottom: 0;
+					}
+				}
+			}
+
+			.archive_collection_footer {
+				margin-top: auto;
+				padding-top: 10px;
+				border-top: 1px solid #EFEFEF;
+			}
+
+			.archive_collection_cta {
+				font-size: 12px;
+				font-weight: 700;
+				color: @ia-blue;
+				text-decoration: none;
+
+				&:hover {
+					text-decoration: underline;
+				}
+			}
+		}
+	}
+
+	.archive_empty_filter {
+		text-align: center;
+		padding: 28px 16px;
+		color: @ia-muted;
+		font-style: italic;
+	}
+
+	.archive_about_box .about_site {
+		.container {
+			width: auto;
+			max-width: 100%;
+			padding: 0;
+			margin: 0;
+		}
+
+		h2, h3 {
+			color: @ia-ink;
+		}
+	}
+}
+
+// Metadata pills used on Collection Cards & Mastheads
+.archive_code_pill {
+	display: inline-block;
+	padding: 2px 6px;
+	border-radius: 3px;
+	background: #EAE8E1;
+	color: @ia-ink;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.archive_items_pill {
+	display: inline-block;
+	padding: 2px 7px;
+	border-radius: 3px;
+	background: #F1F1F1;
+	color: @ia-muted;
+	font-size: 10.5px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+
+	&.has_items {
+		background: @ia-blue;
+		color: #FFFFFF;
+	}
+}
+
+// =====================================================================
+// 4. Archive.org Item Tiles (Texts Shelf, Catalog, New Releases, Search)
+// =====================================================================
+.archive_shelf_block.cmp_monographs_list {
+	margin: 22px 0 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	position: static !important;
+
+	&:before,
+	&:after {
+		display: none !important;
+		content: none !important;
+	}
+
+	.archive_shelf_header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-bottom: 16px;
+		padding-bottom: 10px;
+		border-bottom: 1px solid @ia-border;
+
+		.title {
+			position: static !important;
+			margin: 0 !important;
+			padding: 0 !important;
+			background: transparent !important;
+			font-family: @font-heading;
+			font-size: 1.3rem !important;
+			line-height: 1.3 !important;
+			font-weight: 700 !important;
+			color: @ia-ink !important;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+		}
+	}
+}
+
+.archive_tile_grid {
+	display: grid !important;
+	grid-template-columns: 1fr;
+	gap: 18px;
+	margin: 0 !important;
+	padding: 0 !important;
+
+	&:before,
+	&:after {
+		display: none !important;
+		content: none !important;
+	}
+
+	@media (min-width: 560px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (min-width: @screen-desktop) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.has_sidebar .archive_tile_grid {
+	@media (min-width: @screen-desktop) and (max-width: 1139px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+// Override DefaultTheme's horizontal monograph summary floats
+.obj_monograph_summary.archive_item_tile {
+	box-sizing: border-box;
+	float: none !important;
+	width: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 1px solid @ia-border !important;
+	border-radius: 4px;
+	background: @ia-white;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+	&:before,
+	&:after {
+		display: none !important;
+		content: none !important;
+	}
+
+	&:hover {
+		border-color: #999999 !important;
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+	}
+
+	> *,
+	.title {
+		margin-left: 0 !important;
+	}
+
+	.archive_tile_media.cover {
+		position: relative;
+		float: none !important;
+		width: 100% !important;
+		height: 215px;
+		margin: 0 !important;
+		padding: 12px;
+		box-sizing: border-box;
+		background: linear-gradient(145deg, #2A2D34 0%, #191B1F 100%);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-bottom: 1px solid @ia-border;
+
+		img {
+			max-height: 200px;
+			max-width: 100%;
+			width: auto !important;
+			height: auto !important;
+			margin: 0 !important;
+			object-fit: contain;
+			box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+		}
+	}
+
+	.archive_media_badge {
+		position: absolute;
+		left: 8px;
+		bottom: 8px;
+		background: rgba(0, 0, 0, 0.82);
+		color: #FFFFFF;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		padding: 2px 7px;
+		border-radius: 3px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.archive_press_tag {
+		position: absolute;
+		right: 8px;
+		top: 8px;
+		background: rgba(255, 255, 255, 0.92);
+		color: @ia-ink;
+		font-size: 10px;
+		font-weight: 700;
+		padding: 2px 6px;
+		border-radius: 3px;
+	}
+
+	.archive_tile_body {
+		padding: 14px;
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+	}
+
+	.title {
+		font-family: @font-heading;
+		font-size: 14.5px;
+		line-height: 1.35;
+		font-weight: 700;
+		margin: 0 0 6px !important;
+
+		a {
+			color: @ia-ink;
+			text-decoration: none;
+
+			&:hover,
+			&:focus {
+				color: @ia-blue;
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.author {
+		font-size: 12.5px;
+		color: @ia-muted;
+		margin-bottom: 4px;
+	}
+
+	.date {
+		margin-top: auto;
+		padding-top: 6px;
+		font-size: 11.5px;
+		color: #888888;
+	}
+}
+
+// List View Mode on Catalog & Search Pages
+.archive_catalog_container.is_list_view {
+	.archive_tile_grid {
+		display: flex !important;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.obj_monograph_summary.archive_item_tile {
+		flex-direction: row;
+		align-items: stretch;
+
+		.archive_tile_media.cover {
+			width: 136px !important;
+			height: auto;
+			min-height: 140px;
+			flex: 0 0 136px;
+			border-bottom: 0;
+			border-right: 1px solid @ia-border;
+
+			img {
+				max-height: 120px;
+			}
+		}
+
+		.archive_tile_body {
+			padding: 16px 20px;
+		}
+	}
+}
+
+// =====================================================================
+// 5. Collection Pages & Catalog Toolbar
+// =====================================================================
+.archive_collection_masthead {
+	background: @ia-paper;
+	border: 1px solid @ia-border;
+	border-radius: 4px;
+	padding: 20px;
+	margin-bottom: 24px;
+
+	.archive_collection_masthead_top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 16px;
+		margin-bottom: 16px;
+	}
+
+	.archive_collection_emblem {
+		flex: 0 0 auto;
+		background: @ia-white;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+		padding: 8px 12px;
+
+		img {
+			max-height: 60px;
+			width: auto;
+			height: auto;
+			display: block;
+		}
+	}
+
+	.archive_collection_heading {
+		flex: 1 1 240px;
+
+		.archive_collection_meta {
+			display: flex;
+			gap: 8px;
+			margin-bottom: 6px;
+		}
+
+		h1 {
+			font-family: @font-heading;
+			font-size: 1.55rem;
+			line-height: 1.25;
+			margin: 0;
+			color: @ia-ink;
+		}
+	}
+
+}
+
+.archive_collection_search_bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: @ia-white;
+	border: 1px solid @ia-border-dark;
+	border-radius: 4px;
+	padding-left: 12px;
+	overflow: hidden;
+	margin-bottom: 14px;
+
+	.archive_inline_icon {
+		display: inline-flex;
+		align-items: center;
+		color: @ia-muted;
+		flex: 0 0 auto;
+	}
+
+	input,
+	input[type="search"],
+	input[type="text"] {
+		flex: 1 1 auto;
+		min-width: 0;
+		width: 100%;
+		max-width: none;
+		border: 0;
+		outline: 0;
+		height: 38px;
+		font-size: 13.5px;
+		background: transparent;
+		color: @ia-ink;
+	}
+
+	button {
+		flex: 0 0 auto;
+		background: @ia-charcoal;
+		color: #FFFFFF;
+		border: 0;
+		height: 38px;
+		padding: 0 18px;
+		font-size: 13px;
+		font-weight: 700;
+		cursor: pointer;
+
+		&:hover,
+		&:focus {
+			background: @ia-blue;
+			color: #FFFFFF;
+		}
+	}
+}
+
+.preeminent_press_actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.preeminent_btn_primary,
+.preeminent_btn_secondary {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 14px;
+	border-radius: 4px;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.14s ease;
+}
+
+.preeminent_btn_primary {
+	background: @ia-blue;
+	border: 1px solid @ia-blue;
+	color: #FFFFFF;
+
+	&:hover,
+	&:focus {
+		background: @ia-blue-hover;
+		color: #FFFFFF;
+		text-decoration: none;
+	}
+}
+
+.preeminent_btn_secondary {
+	background: @ia-white;
+	border: 1px solid @ia-border-dark;
+	color: @ia-ink;
+
+	&:hover,
+	&:focus {
+		background: #EAE8E1;
+		color: @ia-ink;
+		text-decoration: none;
+	}
+}
+
+.archive_catalog_header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid @ia-border;
+
+	h1 {
+		margin: 0 0 4px;
+		font-family: @font-heading;
+	}
+
+	.monograph_count {
+		float: none !important;
+		padding: 0 !important;
+		color: @ia-muted;
+		font-size: 13px;
+	}
+}
+
+.archive_view_toggle {
+	display: inline-flex;
+	border: 1px solid @ia-border-dark;
+	border-radius: 4px;
+	overflow: hidden;
+
+	.archive_view_btn {
+		border: 0;
+		background: @ia-white;
+		color: @ia-ink;
+		padding: 6px 12px;
+		font-size: 12.5px;
+		font-weight: 600;
+		cursor: pointer;
+
+		&.is-active {
+			background: @ia-charcoal;
+			color: #FFFFFF;
+		}
+	}
+}
+
+// =====================================================================
+// 6. Dark Archival Footer
+// =====================================================================
+.archive_footer_wrapper.pkp_structure_footer_wrapper {
+	background: @ia-charcoal;
+	color: #CCCCCC;
+	border-top: 3px solid #111111;
+	margin-top: auto;
+}
+
+.archive_footer.pkp_structure_footer {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 1260px;
+	margin: 0 auto;
+	padding: 28px 16px;
+	text-align: left;
+
+	@media (min-width: @screen-tablet) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 28px 24px;
+	}
+
+	.archive_footer_brandrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: #FFFFFF;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		margin-bottom: 10px;
+	}
+
+	.archive_footer_links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 10px;
+		margin-bottom: 10px;
+		font-size: 12.5px;
+
+		a {
+			color: #EAEAEA;
+			font-weight: 600;
+			text-decoration: none;
+
+			&:hover {
+				color: #FFFFFF;
+				text-decoration: underline;
+			}
+		}
+
+		span {
+			color: #777777;
+		}
+	}
+
+	.pkp_footer_content {
+		padding: 0;
+		color: #B4B4B4;
+		font-size: 12.5px;
+
+		p,
+		li {
+			color: #B4B4B4;
+			margin: 0;
+		}
+
+		strong {
+			color: #FFFFFF;
+		}
+	}
+
+	.pkp_brand_footer {
+		padding: 14px 0 0;
+		flex: 0 0 auto;
+
+		@media (min-width: @screen-tablet) {
+			padding: 0;
+		}
+
+		a {
+			float: none;
+			display: inline-block;
+			max-width: 120px;
+			background: #F4F3EF;
+			padding: 6px 10px;
+			border-radius: 4px;
+			opacity: 0.92;
+
+			&:hover {
+				opacity: 1;
+			}
+		}
+	}
+}
+
+// =====================================================================
+// 7. Topbar Search, Collection Context Ribbon & Archive Breadcrumbs
+// =====================================================================
+.archive_topbar_search {
+	display: inline-flex;
+	align-items: center;
+	background: #333333;
+	border: 1px solid #484848;
+	border-radius: 18px;
+	overflow: hidden;
+	margin: 8px 0 0;
+
+	@media (min-width: @screen-desktop) {
+		margin: 0 0 0 12px;
+	}
+
+	input[type="search"] {
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: #FFFFFF;
+		font-size: 12px;
+		padding: 0 8px 0 10px;
+		height: 30px;
+		width: 118px;
+
+		&::placeholder {
+			color: #AAAAAA;
+		}
+
+		&:focus {
+			width: 145px;
+		}
+	}
+
+	button {
+		background: transparent;
+		border: 0;
+		color: #D4D4D4;
+		height: 30px;
+		padding: 0 10px 0 6px;
+		display: inline-flex;
+		align-items: center;
+		cursor: pointer;
+
+		&:hover {
+			color: #FFFFFF;
+		}
+	}
+}
+
+.archive_context_ribbon {
+	background: #EAE8E1;
+	border-bottom: 1px solid @ia-border-dark;
+	font-size: 12.5px;
+
+	.archive_context_ribbon_inner {
+		box-sizing: border-box;
+		max-width: 1260px;
+		margin: 0 auto;
+		padding: 8px 16px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 16px;
+
+		@media (min-width: @screen-desktop) {
+			padding: 8px 24px;
+		}
+	}
+
+	.archive_context_identity {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.archive_back_portal {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		color: @ia-muted;
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover {
+			color: @ia-blue;
+			text-decoration: underline;
+		}
+	}
+
+	.archive_ribbon_sep {
+		color: #999999;
+	}
+
+	.archive_context_title {
+		color: @ia-ink;
+		font-weight: 700;
+		text-decoration: none;
+
+		&:hover {
+			color: @ia-blue;
+			text-decoration: underline;
+		}
+	}
+
+	.archive_context_quicklinks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+
+		a {
+			padding: 3px 9px;
+			border-radius: 3px;
+			color: @ia-ink;
+			font-weight: 600;
+			font-size: 12px;
+			text-decoration: none;
+
+			&:hover {
+				background: #DCDAD2;
+			}
+
+			&.is-active {
+				background: @ia-charcoal;
+				color: #FFFFFF;
+			}
+		}
+	}
+}
+
+.archive_breadcrumbs.cmp_breadcrumbs {
+	display: block;
+	margin-bottom: 18px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #EFEFEF;
+
+	ol {
+		margin: 0;
+		padding: 0;
+		font-size: 12px;
+		line-height: 1.5;
+	}
+
+	a {
+		color: @ia-blue;
+		font-weight: 600;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	.separator {
+		color: #999999;
+		padding: 0 6px;
+	}
+
+	.current {
+		color: @ia-muted;
+	}
+}
+
+.archive_breadcrumb_chip {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	color: @ia-blue;
+	text-decoration: none;
+	margin-right: 4px;
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
+// =====================================================================
+// 8. Catalog Toolbar, Search Workspace, Empty States & Pill Nav
+// =====================================================================
+.archive_pill_nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 18px 0 0;
+	padding: 12px 14px;
+	background: @ia-paper;
+	border: 1px solid @ia-border;
+	border-radius: 4px;
+
+	.archive_pill_nav_label {
+		font-size: 12px;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: @ia-muted;
+	}
+
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	a {
+		display: inline-block;
+		padding: 4px 10px;
+		background: @ia-white;
+		border: 1px solid @ia-border-dark;
+		border-radius: 999px;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: @ia-ink;
+		text-decoration: none;
+
+		&:hover {
+			border-color: @ia-blue;
+			color: @ia-blue;
+		}
+	}
+}
+
+.archive_search_header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 18px;
+
+	h1 {
+		margin: 0;
+		font-family: @font-heading;
+	}
+
+	.archive_search_toolbar_right {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.archive_scope_switch {
+		font-size: 12px;
+		font-weight: 600;
+		color: @ia-blue;
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+}
+
+.archive_search_box_panel {
+	background: @ia-paper;
+	border: 1px solid @ia-border;
+	border-radius: 4px;
+	padding: 16px;
+	margin-bottom: 22px;
+
+	.archive_search_form {
+		margin-bottom: 10px;
+	}
+
+	.archive_search_suggestions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		font-size: 12px;
+		color: @ia-muted;
+
+		a {
+			padding: 2px 9px;
+			background: @ia-white;
+			border: 1px solid @ia-border-dark;
+			border-radius: 999px;
+			color: @ia-ink;
+			text-decoration: none;
+			font-weight: 600;
+
+			&:hover {
+				border-color: @ia-blue;
+				color: @ia-blue;
+			}
+		}
+	}
+}
+
+.search_results_banner {
+	padding: 10px 14px;
+	background: #EEF6FB;
+	border: 1px solid #C8E1F0;
+	border-left: 4px solid @ia-blue;
+	border-radius: 4px;
+	font-size: 13.5px;
+	margin-bottom: 18px;
+}
+
+.archive_search_explore {
+	h2 {
+		font-family: @font-heading;
+		font-size: 1.2rem;
+		margin: 0 0 6px;
+	}
+}
+
+.archive_quick_collections {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 10px;
+	margin-top: 14px;
+
+	@media (min-width: 600px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (min-width: @screen-desktop) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.archive_quick_collection_chip {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 10px 12px;
+		background: @ia-paper;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+		color: @ia-ink;
+		font-size: 12.5px;
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover {
+			background: @ia-white;
+			border-color: @ia-blue;
+			color: @ia-blue;
+		}
+	}
+}
+
+.archive_empty_panel {
+	text-align: center;
+	padding: 36px 20px;
+	background: @ia-paper;
+	border: 1px dashed @ia-border-dark;
+	border-radius: 4px;
+	margin-top: 18px;
+
+	&.archive_empty_compact {
+		padding: 24px 20px;
+		margin-top: 22px;
+	}
+
+	svg {
+		color: #888888;
+		margin-bottom: 10px;
+	}
+
+	h1, h2 {
+		font-family: @font-heading;
+		margin: 0 0 8px;
+		font-size: 1.25rem;
+	}
+
+	p {
+		color: @ia-muted;
+		max-width: 520px;
+		margin: 0 auto 18px;
+	}
+
+	.archive_empty_actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 10px;
+	}
+}
+
+.archive_subpage_intro {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18px;
+	align-items: flex-start;
+	background: @ia-paper;
+	border: 1px solid @ia-border;
+	border-radius: 4px;
+	padding: 16px;
+	margin: 18px 0;
+
+	.archive_subpage_cover img {
+		max-width: 120px;
+		border-radius: 4px;
+		border: 1px solid @ia-border;
+	}
+}
+
+.cmp_pagination {
+	margin-top: 24px;
+	padding-top: 16px;
+	border-top: 1px solid @ia-border;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 13px;
+	color: @ia-muted;
+
+	a.prev,
+	a.next {
+		float: none !important;
+		margin: 0 !important;
+		padding: 6px 12px;
+		background: @ia-paper;
+		border: 1px solid @ia-border-dark;
+		border-radius: 4px;
+		color: @ia-ink;
+		font-weight: 600;
+
+		&:hover {
+			background: @ia-charcoal;
+			border-color: @ia-charcoal;
+			color: #FFFFFF;
+		}
+	}
+}
+
+// =====================================================================
+// 9. Archive.org Item Theater & Two-Column Book/Chapter Record
+// =====================================================================
+.archive_book_record.obj_monograph_full {
+	.archive_item_theater {
+		background: @ia-theater;
+		color: #FFFFFF;
+		border-radius: 6px;
+		padding: 22px;
+		margin-bottom: 24px;
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 22px;
+		align-items: center;
+
+		@media (min-width: @screen-tablet) {
+			grid-template-columns: 220px minmax(0, 1fr);
+			padding: 26px 28px;
+			gap: 28px;
+		}
+	}
+
+	.archive_theater_cover_frame {
+		background: #111111;
+		border: 1px solid #323232;
+		border-radius: 4px;
+		padding: 14px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 240px;
+
+		img {
+			max-height: 280px;
+			max-width: 100%;
+			width: auto;
+			height: auto;
+			box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75);
+		}
+	}
+
+	.archive_theater_badges {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 12px;
+	}
+
+	.archive_theater_media_badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 3px 9px;
+		border-radius: 3px;
+		background: @ia-blue;
+		color: #FFFFFF;
+		font-size: 10.5px;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+	}
+
+	.archive_theater_collection_pill,
+	.archive_theater_year_pill {
+		padding: 3px 8px;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.12);
+		color: #E2E2E2;
+		font-size: 11px;
+		font-weight: 700;
+		text-decoration: none;
+
+		&:hover {
+			background: rgba(255, 255, 255, 0.22);
+			color: #FFFFFF;
+		}
+	}
+
+	.archive_theater_info h1.title {
+		font-family: @font-heading;
+		color: #FFFFFF;
+		font-size: 1.55rem;
+		line-height: 1.25;
+		margin: 0 0 12px;
+
+		@media (min-width: @screen-tablet) {
+			font-size: 1.85rem;
+		}
+	}
+
+	.archive_theater_info .authors {
+		color: #DCDCDC;
+		margin-bottom: 16px;
+
+		.name {
+			font-weight: 700;
+			color: #FFFFFF;
+		}
+
+		.affiliation {
+			color: #B6B6B6;
+			font-size: 13px;
+		}
+	}
+
+	.archive_theater_actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+
+	.archive_theater_btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		padding: 8px 14px;
+		border-radius: 4px;
+		background: #FFFFFF;
+		border: 1px solid #FFFFFF;
+		color: @ia-ink;
+		font-size: 12.5px;
+		font-weight: 700;
+		text-decoration: none;
+		cursor: pointer;
+		transition: background-color 0.14s ease, color 0.14s ease;
+
+		&:hover {
+			background: #EAE8E1;
+			text-decoration: none;
+		}
+
+		&.is-copied {
+			background: #1B7A43;
+			border-color: #1B7A43;
+			color: #FFFFFF;
+		}
+	}
+
+	.archive_theater_btn_ghost {
+		background: rgba(255, 255, 255, 0.08);
+		border-color: rgba(255, 255, 255, 0.28);
+		color: #FFFFFF;
+
+		&:hover {
+			background: rgba(255, 255, 255, 0.18);
+			color: #FFFFFF;
+		}
+	}
+
+	.archive_theater_downloads {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+
+		.pub_format_single,
+		.pub_format_remote {
+			display: inline-block;
+			margin: 0 8px 8px 0;
+		}
+
+		a {
+			width: auto !important;
+			background: @ia-blue;
+			border-color: @ia-blue;
+			color: #FFFFFF;
+			padding: 8px 16px;
+			border-radius: 4px;
+			box-shadow: none;
+			text-shadow: none;
+
+			&:hover {
+				background: @ia-blue-hover;
+			}
+		}
+	}
+
+	.archive_theater_note {
+		margin: 12px 0 0;
+		font-size: 12.5px;
+		color: #AAAAAA;
+	}
+
+	// Reset DefaultTheme floated fixed-pixel row layout completely
+	.archive_record_grid {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 24px;
+		margin: 0 !important;
+		border: 0 !important;
+
+		&:before,
+		&:after {
+			display: none !important;
+			content: none !important;
+		}
+
+		@media (min-width: @screen-tablet) {
+			grid-template-columns: minmax(0, 1fr) 290px;
+			align-items: start;
+		}
+	}
+
+	.archive_record_main.main_entry {
+		float: none !important;
+		width: auto !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+
+		.archive_record_section {
+			padding: 0 0 20px;
+			margin-bottom: 20px;
+			border-bottom: 1px solid #EFEFEF;
+
+			&:last-child {
+				margin-bottom: 0;
+				padding-bottom: 0;
+				border-bottom: 0;
+			}
+		}
+
+		.archive_record_heading {
+			font-family: @font;
+			font-size: 12px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: @ia-muted;
+			margin: 0 0 10px;
+		}
+	}
+
+	.archive_keyword_pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.archive_keyword_pill {
+		display: inline-block;
+		padding: 4px 11px;
+		border-radius: 999px;
+		background: @ia-paper;
+		border: 1px solid @ia-border-dark;
+		color: @ia-ink;
+		font-size: 12.5px;
+		font-weight: 600;
+		text-decoration: none;
+
+		&:hover {
+			background: @ia-blue;
+			border-color: @ia-blue;
+			color: #FFFFFF;
+		}
+	}
+
+	.archive_chapters_list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+
+		.archive_chapter_row {
+			padding: 12px 14px;
+			border: 1px solid @ia-border;
+			border-radius: 4px;
+			margin-bottom: 10px;
+			background: @ia-paper;
+		}
+
+		.archive_chapter_link {
+			font-weight: 700;
+			color: @ia-ink;
+			text-decoration: none;
+
+			&:hover {
+				color: @ia-blue;
+				text-decoration: underline;
+			}
+		}
+	}
+
+	.archive_bio_card {
+		background: @ia-paper;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+		padding: 14px 16px;
+		margin-bottom: 12px;
+
+		.label {
+			font-family: @font-heading;
+			font-weight: 700;
+			color: @ia-ink;
+			margin-bottom: 6px;
+		}
+	}
+
+	.archive_record_meta_card.entry_details {
+		float: none !important;
+		width: auto !important;
+		margin: 0 !important;
+		background: @ia-paper;
+		border: 1px solid @ia-border !important;
+		border-radius: 4px;
+		overflow: hidden;
+
+		.archive_meta_card_header {
+			background: #EAE8E1;
+			padding: 10px 16px;
+			font-size: 11.5px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: @ia-ink;
+			border-bottom: 1px solid @ia-border;
+		}
+
+		.archive_meta_row {
+			padding: 12px 16px;
+			border-bottom: 1px solid @ia-border;
+			font-size: 13px;
+
+			&:last-child {
+				border-bottom: 0;
+			}
+		}
+
+		.archive_meta_label {
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: @ia-muted;
+			margin-bottom: 3px;
+		}
+
+		.archive_meta_value,
+		.archive_meta_list {
+			color: @ia-ink;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+			word-break: break-word;
+		}
+
+		.archive_meta_sub {
+			margin-top: 3px;
+			font-size: 12.5px;
+			color: @ia-muted;
+		}
+	}
+}
+
+// =====================================================================
+// 10. Documentation, Submissions, Contact, Masthead & Auth Pages
+// =====================================================================
+.archive_doc_page {
+	.archive_doc_header {
+		margin-bottom: 20px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid @ia-border;
+
+		h1 {
+			margin: 0 0 4px;
+			font-family: @font-heading;
+		}
+
+		.archive_doc_subtitle {
+			margin: 0;
+			color: @ia-muted;
+			font-size: 13.5px;
+		}
+	}
+
+	.archive_doc_section {
+		margin-top: 26px;
+		padding-top: 20px;
+		border-top: 1px solid #EFEFEF;
+
+		h2 {
+			margin: 0 0 12px;
+			font-family: @font-heading;
+			font-size: 1.25rem;
+		}
+	}
+
+	.archive_doc_note {
+		margin-top: 18px;
+		padding: 12px 16px;
+		background: @ia-paper;
+		border-radius: 4px;
+		font-size: 13px;
+	}
+
+	.archive_doc_footer_bar {
+		margin-top: 28px;
+		padding-top: 18px;
+		border-top: 1px solid @ia-border;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+}
+
+.archive_prose {
+	font-size: 14.5px;
+	line-height: 1.68;
+	color: @ia-ink;
+	max-width: 74ch;
+
+	h2, h3 {
+		font-family: @font-heading;
+		color: @ia-ink;
+		margin: 1.5em 0 0.55em;
+	}
+
+	ul, ol {
+		padding-left: 1.4em;
+		margin: 0.75em 0 1em;
+
+		li {
+			margin-bottom: 0.45em;
+		}
+	}
+
+	p {
+		margin: 0 0 1em;
+	}
+
+	hr {
+		border: 0;
+		border-top: 1px solid @ia-border;
+		margin: 1.5em 0;
+	}
+}
+
+.archive_callout_card {
+	background: @ia-paper;
+	border: 1px solid @ia-border-dark;
+	border-left: 4px solid @ia-blue;
+	border-radius: 4px;
+	padding: 18px 20px;
+	margin-bottom: 22px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+
+	&.is_closed {
+		border-left-color: @ia-amber;
+	}
+
+	.archive_callout_text {
+		flex: 1 1 280px;
+
+		strong {
+			display: block;
+			font-size: 15px;
+			margin-bottom: 4px;
+		}
+
+		p {
+			margin: 0;
+			font-size: 13.5px;
+			color: @ia-muted;
+		}
+	}
+
+	.archive_callout_actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+}
+
+.archive_checklist_box {
+	background: @ia-paper;
+	border: 1px solid @ia-border;
+	border-radius: 4px;
+	padding: 18px 22px;
+}
+
+.archive_contact_grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 18px;
+
+	&:before,
+	&:after {
+		display: none !important;
+		content: none !important;
+	}
+
+	@media (min-width: @screen-tablet) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.archive_info_card {
+		float: none !important;
+		width: auto !important;
+		margin: 0 !important;
+		padding: 18px 20px !important;
+		background: @ia-paper;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+
+		.archive_info_card_label {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			font-size: 11.5px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.05em;
+			color: @ia-muted;
+			margin-bottom: 10px;
+		}
+
+		.name {
+			font-family: @font-heading;
+			font-size: 16px;
+			font-weight: 700;
+			color: @ia-ink;
+			margin-bottom: 4px;
+		}
+
+		.title,
+		.affiliation,
+		.address,
+		.phone {
+			font-size: 13.5px;
+			color: @ia-muted;
+			margin: 4px 0;
+		}
+
+		.email {
+			margin-top: 10px;
+			font-weight: 600;
+		}
+	}
+}
+
+.archive_person_grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 12px;
+	list-style: none;
+	padding: 0;
+	margin: 12px 0 0;
+
+	&:before,
+	&:after {
+		display: none !important;
+		content: none !important;
+	}
+
+	@media (min-width: @screen-tablet) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.archive_person_card {
+		margin: 0;
+		padding: 14px 16px;
+		background: @ia-paper;
+		border: 1px solid @ia-border;
+		border-radius: 4px;
+
+		> span {
+			display: block;
+		}
+
+		.name {
+			font-weight: 700;
+			color: @ia-ink;
+		}
+
+		.affiliation,
+		.date_start {
+			font-size: 12.5px;
+			color: @ia-muted;
+			margin-top: 3px;
+		}
+	}
+}
+
+.archive_muted_note {
+	color: @ia-muted;
+	font-size: 13.5px;
+}
+
+// Archive Auth Cards (Login, Register, Lost Password)
+.archive_auth_shell {
+	.archive_auth_card {
+		max-width: 520px;
+		margin: 8px auto 12px;
+		padding: 24px 22px;
+		background: @ia-paper;
+		border: 1px solid @ia-border;
+		border-radius: 6px;
+
+		@media (min-width: @screen-tablet) {
+			padding: 28px 32px;
+		}
+	}
+
+	&.archive_auth_wide .archive_auth_card {
+		max-width: 780px;
+	}
+
+	.archive_auth_header {
+		margin-bottom: 20px;
+
+		h1 {
+			font-family: @font-heading;
+			margin: 0 0 6px;
+		}
+	}
+
+	.archive_form.cmp_form {
+		max-width: none !important;
+
+		input[type="text"],
+		input[type="email"],
+		input[type="password"],
+		input[type="url"],
+		input[type="tel"],
+		select,
+		textarea {
+			max-width: none !important;
+			width: 100%;
+			box-sizing: border-box;
+			height: 40px;
+			padding: 0 12px;
+			background: @ia-white;
+			border: 1px solid @ia-border-dark;
+			border-radius: 4px;
+			font-size: 14px;
+			color: @ia-ink;
+
+			&:focus {
+				border-color: @ia-blue;
+				outline: 0;
+				box-shadow: 0 0 0 2px rgba(0, 113, 179, 0.16);
+			}
+		}
+
+		.label {
+			font-weight: 600;
+			font-size: 13px;
+			color: @ia-ink;
+			margin-bottom: 6px;
+		}
+
+		.archive_label_row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+
+		.archive_forgot_link {
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.archive_check_label {
+			display: flex;
+			align-items: flex-start;
+			gap: 8px;
+			font-size: 13px;
+			color: @ia-ink;
+			cursor: pointer;
+
+			input[type="checkbox"] {
+				margin-top: 3px;
+			}
+		}
+
+		.fields > div {
+			padding-bottom: 16px;
+		}
+
+		.archive_auth_actions {
+			margin-top: 8px;
+
+			button.submit {
+				float: none !important;
+				width: 100%;
+				height: 42px;
+				font-size: 14px;
+				font-weight: 700;
+				background: @ia-blue;
+				border: 1px solid @ia-blue;
+				color: #FFFFFF;
+
+				&:hover,
+				&:focus {
+					background: @ia-blue-hover;
+					border-color: @ia-blue-hover;
+				}
+			}
+		}
+
+		.archive_auth_switch {
+			margin-top: 16px;
+			padding-top: 14px;
+			border-top: 1px solid @ia-border;
+			text-align: center;
+			font-size: 13px;
+			color: @ia-muted;
+
+			a {
+				float: none !important;
+				margin: 0 4px !important;
+				font-weight: 700;
+				color: @ia-blue;
+			}
+		}
+	}
+
+	.archive_register_form {
+		fieldset {
+			background: @ia-white;
+			border: 1px solid @ia-border;
+			border-radius: 4px;
+			padding: 18px 20px;
+			margin-bottom: 18px;
+
+			legend {
+				padding: 0 6px;
+				margin-bottom: 12px;
+				font-family: @font-heading;
+				font-size: 15px;
+				font-weight: 700;
+				color: @ia-ink;
+			}
+		}
+
+		fieldset.identity .fields,
+		fieldset.login .fields {
+			@media (min-width: @screen-tablet) {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0 18px;
+			}
+		}
+
+		.context_optin .contexts > li {
+			background: @ia-paper;
+			border: 1px solid @ia-border;
+			border-radius: 4px;
+			padding: 12px 14px;
+			margin-bottom: 10px;
+
+			.name {
+				font-weight: 700;
+				margin-bottom: 6px;
+			}
+		}
+	}
+}

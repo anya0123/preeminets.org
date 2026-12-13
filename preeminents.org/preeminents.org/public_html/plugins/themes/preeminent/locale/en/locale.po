@@ -1,0 +1,75 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: preeminent\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.themes.preeminent.name"
+msgstr "Preeminent Archive Theme"
+
+msgid "plugins.themes.preeminent.description"
+msgstr "An Internet Archive-inspired open-access library theme extending the OMP Default Theme for Preeminent Welfare Society (R) India."
+
+msgid "plugins.themes.preeminent.portal.eyebrow"
+msgstr "Open-Access Digital Library & Research Archive"
+
+msgid "plugins.themes.preeminent.portal.tagline"
+msgstr "Universal access to peer-reviewed academic monographs, scholarly journals, periodicals, and STEM publications across 15 collections."
+
+msgid "plugins.themes.preeminent.portal.searchPlaceholder"
+msgstr "Search monographs, graphic novels, authors, and collections..."
+
+msgid "plugins.themes.preeminent.portal.searchGo"
+msgstr "GO"
+
+msgid "plugins.themes.preeminent.portal.textsTitle"
+msgstr "Texts & Monographs in the Archive"
+
+msgid "plugins.themes.preeminent.portal.collectionsTitle"
+msgstr "Top Collections"
+
+msgid "plugins.themes.preeminent.portal.filterPlaceholder"
+msgstr "Filter collections by name or code..."
+
+msgid "plugins.themes.preeminent.portal.exploreCollection"
+msgstr "Explore Collection"
+
+msgid "plugins.themes.preeminent.portal.aboutHeading"
+msgstr "About the Digital Archive"
+
+msgid "plugins.themes.preeminent.nav.archiveHome"
+msgstr "Archive"
+
+msgid "plugins.themes.preeminent.nav.texts"
+msgstr "Texts"
+
+msgid "plugins.themes.preeminent.nav.collections"
+msgstr "Collections"
+
+msgid "plugins.themes.preeminent.nav.academic"
+msgstr "Academic"
+
+msgid "plugins.themes.preeminent.nav.periodicals"
+msgstr "Periodicals"
+
+msgid "plugins.themes.preeminent.nav.stem"
+msgstr "STEM & Kids"
+
+msgid "plugins.themes.preeminent.nav.about"
+msgstr "About"
+
+msgid "plugins.themes.preeminent.nav.submit"
+msgstr "Submit"
+
+msgid "plugins.themes.preeminent.press.exploreCatalog"
+msgstr "Browse All Items"
+
+msgid "plugins.themes.preeminent.press.submitWork"
+msgstr "Submit to Collection"
+
+msgid "plugins.themes.preeminent.press.aboutPress"
+msgstr "Collection Policy"
+
+msgid "plugins.themes.preeminent.press.searchPlaceholder"
+msgstr "Search this collection..."

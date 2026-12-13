@@ -1,0 +1,37 @@
+# Preeminents.org (OMP 3.5.0-3) Apache configuration & hardening
+Options -Indexes
+DirectoryIndex index.php
+
+# Block direct HTTP access to sensitive configuration, database, cache, and dev files
+<FilesMatch "(^config(\.TEMPLATE)?\.inc\.php$|\.(sql|json|lock|log|md|yml|yaml|dist|sh)$|^cypress\..*|^vite\.config.*|^jsconfig\.json$|^\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to internal directories
+    RewriteRule ^(cache|dbscripts|docs|jobs|schemas|tools|lib/pkp/tools|lib/pkp/tests)(/|$) - [F,L]
+
+    # Route /sitemap.xml to OMP dynamic XML sitemap index
+    RewriteRule ^sitemap\.xml$ index.php/index/sitemap [L]
+
+    # Enforce HTTPS in production (skip localhost/127.0.0.1 and ACME SSL challenges)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Support clean RESTful URLs alongside /index.php/... routes
+    RewriteCond %{REQUEST_URI} !^/index\.php [NC]
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^(.*)$ index.php/$1 [QSA,L]
+</IfModule>

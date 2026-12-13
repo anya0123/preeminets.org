@@ -1,0 +1,11 @@
+User-agent: *
+Disallow: /cache/
+Disallow: /dbscripts/
+Disallow: /docs/
+Disallow: /jobs/
+Disallow: /lib/pkp/tools/
+Disallow: /lib/pkp/tests/
+Disallow: /schemas/
+Disallow: /tools/
+
+Sitemap: https://preeminents.org/sitemap.xml
