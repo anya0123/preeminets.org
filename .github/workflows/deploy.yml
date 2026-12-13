@@ -29,6 +29,7 @@ jobs:
   validate:
     name: Validate Custom Theme, Config & Repo Safety
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -92,18 +93,19 @@ jobs:
     needs: validate
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify FTP configuration and normalize paths
+      - name: Verify FTP configuration and resolve live webroot
         id: ftp_config
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          RAW_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
+          RAW_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
           RAW_PROTOCOL: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           RAW_PORT: ${{ vars.FTP_PORT || '21' }}
           RAW_SECURITY: ${{ vars.FTP_SECURITY || 'loose' }}
@@ -119,9 +121,36 @@ jobs:
             exit 1
           fi
 
+          scheme="ftp"
+          curl_args=(--silent --connect-timeout 15 --max-time 25 --user "$FTP_USERNAME:$FTP_PASSWORD")
+          if [ "$RAW_PROTOCOL" = "ftps" ]; then
+            curl_args+=(--ssl-reqd)
+          elif [ "$RAW_PROTOCOL" = "ftps-legacy" ]; then
+            scheme="ftps"
+            curl_args+=(--ssl-reqd)
+          fi
+          if [ "$RAW_SECURITY" != "strict" ] && [ "$RAW_PROTOCOL" != "ftp" ]; then
+            curl_args+=(-k)
+          fi
+
           dir="$RAW_SERVER_DIR"
+          if [ -z "$dir" ]; then
+            for cand in "domains/preeminents.org/public_html/" "public_html/" ""; do
+              url="${scheme}://${FTP_SERVER}:${RAW_PORT}/${cand}"
+              if curl "${curl_args[@]}" --list-only "$url" 2>/dev/null | tr -d '\r' | grep -qE '^(.*\/)?index\.php$'; then
+                dir="${cand:-./}"
+                echo "Auto-detected live OMP webroot: $dir"
+                break
+              fi
+            done
+            if [ -z "$dir" ]; then
+              echo "::error::Could not locate index.php via FTP under domains/preeminents.org/public_html/, public_html/, or FTP root. Verify FTP credentials or set FTP_SERVER_DIR variable."
+              exit 1
+            fi
+          fi
+
           case "$dir" in
-            .|./|"")
+            .|./)
               dir="./"
               ;;
             *)
@@ -185,3 +214,18 @@ jobs:
             curl "${curl_args[@]}" -T "$WEBROOT/$file" "$remote_url"
             echo "Uploaded $file -> ${remote_prefix}${file}"
           done
+
+      - name: Post-deploy HTTP smoke check
+        run: |
+          home_code=$(curl -sS -L -m 20 -o /tmp/home.html -w "%{http_code}" "https://preeminents.org/" || echo "000")
+          cfg_code=$(curl -sS -m 15 -o /dev/null -w "%{http_code}" "https://preeminents.org/config.inc.php" || echo "000")
+          echo "Live homepage HTTP status: $home_code | /config.inc.php HTTP status: $cfg_code"
+          if [ "$cfg_code" = "200" ]; then
+            echo "::error::/config.inc.php returned HTTP 200 after .htaccess upload!"
+            exit 1
+          fi
+          if grep -q "archive_topbar" /tmp/home.html 2>/dev/null; then
+            echo "Verified: Preeminent Archive.org theme is live on https://preeminents.org/."
+          else
+            echo "::notice::Files deployed cleanly, but archive_topbar is not active on https://preeminents.org/ yet. Apply preeminents.org/migrations/01_cleanup_and_theme.sql + 02_seo_metadata.sql and clear cache/*.css + cache/t_compile/*.php if not done yet."
+          fi
