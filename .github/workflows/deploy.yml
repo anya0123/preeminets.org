@@ -153,19 +153,20 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Install lftp client
+      - name: Install lftp and OpenSSH client
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq lftp
+          sudo apt-get install -y -qq lftp openssh-client
 
-      - name: Verify FTP credentials, TLS handshake & deploy files
+      - name: Verify SFTP/FTP credentials & deploy files
         env:
-          RAW_SERVER: ${{ secrets.FTP_SERVER }}
-          RAW_USERNAME: ${{ secrets.FTP_USERNAME }}
+          RAW_SERVER: ${{ secrets.FTP_SERVER || vars.FTP_SERVER || 'ftp.preeminents.org' }}
+          RAW_USERNAME: ${{ secrets.FTP_USERNAME || vars.FTP_USERNAME || 'preemine' }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           RAW_SERVER_DIR: ${{ vars.FTP_SERVER_DIR || secrets.FTP_SERVER_DIR }}
-          RAW_PROTOCOL: ${{ vars.FTP_PROTOCOL || secrets.FTP_PROTOCOL || 'ftps' }}
-          RAW_PORT: ${{ vars.FTP_PORT || secrets.FTP_PORT || '21' }}
+          RAW_PROTOCOL: ${{ vars.FTP_PROTOCOL || secrets.FTP_PROTOCOL || 'sftp' }}
+          RAW_PORT: ${{ vars.FTP_PORT || secrets.FTP_PORT }}
           RAW_SECURITY: ${{ vars.FTP_SECURITY || secrets.FTP_SECURITY || 'loose' }}
           DEPLOY_MODE: ${{ inputs.deploy_mode || 'theme_and_changed' }}
           EVENT_BEFORE: ${{ github.event.before }}
@@ -173,82 +174,113 @@ jobs:
         run: |
           set -euo pipefail
 
-          FTP_SERVER="$(printf '%s' "$RAW_SERVER" | tr -d '[:space:]' | sed -E 's#^(ftps?|https?)://##I; s#/+$##')"
+          FTP_SERVER="$(printf '%s' "$RAW_SERVER" | tr -d '[:space:]' | sed -E 's#^(s?ftps?|https?)://##I; s#/+$##')"
           FTP_USERNAME="$(printf '%s' "$RAW_USERNAME" | tr -d '\r\n')"
           PROTOCOL="$(printf '%s' "$RAW_PROTOCOL" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           PORT="$(printf '%s' "$RAW_PORT" | tr -d '[:space:]')"
           SECURITY="$(printf '%s' "$RAW_SECURITY" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')"
           SERVER_DIR="$(printf '%s' "$RAW_SERVER_DIR" | tr -d '\r\n')"
 
-          missing=0
-          for var_name in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
-            if [ -z "${!var_name}" ]; then
-              echo "::error::Missing required GitHub secret: $var_name (Settings -> Secrets and variables -> Actions)."
-              missing=1
+          if [ -z "$PORT" ]; then
+            if [ "$PROTOCOL" = "sftp" ]; then
+              PORT="22"
+            elif [ "$PROTOCOL" = "ftps-legacy" ]; then
+              PORT="990"
+            else
+              PORT="21"
             fi
-          done
-          if [ "$missing" -ne 0 ]; then
+          fi
+
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ]; then
+            echo "::error::Missing FTP_SERVER or FTP_USERNAME."
+            exit 1
+          fi
+          if [ -z "$FTP_PASSWORD" ] && { [ "$PROTOCOL" != "sftp" ] || [ -z "$SSH_PRIVATE_KEY" ]; }; then
+            echo "::error::Missing authentication secret: set FTP_PASSWORD (or SSH_PRIVATE_KEY for SFTP) under Settings -> Secrets and variables -> Actions."
             exit 1
           fi
 
-          # Configure lftp defaults BEFORE opening any connection (fixes cert mismatch errors on startup)
+          # Configure lftp defaults BEFORE opening any connection (fixes startup cert/hostkey errors)
           mkdir -p "$HOME/.lftp"
           {
             echo "set net:timeout 25"
             echo "set net:max-retries 2"
             echo "set net:reconnect-interval-base 2"
-            echo "set ftp:passive-mode yes"
             echo "set xfer:clobber on"
             echo "set mirror:overwrite true"
-            if [ "$PROTOCOL" = "ftp" ]; then
+            if [ "$PROTOCOL" = "sftp" ]; then
+              echo "set sftp:auto-confirm yes"
+              if [ -n "$SSH_PRIVATE_KEY" ]; then
+                mkdir -p "$HOME/.ssh"
+                chmod 700 "$HOME/.ssh"
+                printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/deploy_key"
+                chmod 600 "$HOME/.ssh/deploy_key"
+                if [ -z "$FTP_PASSWORD" ]; then
+                  echo "set sftp:connect-program \"ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no\""
+                else
+                  echo "set sftp:connect-program \"ssh -a -x -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no\""
+                fi
+              fi
+            elif [ "$PROTOCOL" = "ftp" ]; then
+              echo "set ftp:passive-mode yes"
               echo "set ftp:ssl-allow no"
               echo "set ftp:ssl-force no"
             else
+              echo "set ftp:passive-mode yes"
               echo "set ftp:ssl-allow yes"
               echo "set ftp:ssl-force yes"
               echo "set ftp:ssl-protect-data yes"
             fi
-            if [ "$SECURITY" = "strict" ]; then
-              echo "set ssl:verify-certificate yes"
-              echo "set ssl:check-hostname yes"
-            else
-              echo "set ssl:verify-certificate no"
-              echo "set ssl:check-hostname no"
+            if [ "$PROTOCOL" != "sftp" ]; then
+              if [ "$SECURITY" = "strict" ]; then
+                echo "set ssl:verify-certificate yes"
+                echo "set ssl:check-hostname yes"
+              else
+                echo "set ssl:verify-certificate no"
+                echo "set ssl:check-hostname no"
+              fi
             fi
           } > "$HOME/.lftp/rc"
 
           scheme="ftp"
-          if [ "$PROTOCOL" = "ftps-legacy" ]; then
+          if [ "$PROTOCOL" = "sftp" ]; then
+            scheme="sftp"
+          elif [ "$PROTOCOL" = "ftps-legacy" ]; then
             scheme="ftps"
           fi
 
-          export LFTP_PASSWORD="$FTP_PASSWORD"
+          LFTP_CMD=(lftp)
+          if [ -n "$FTP_PASSWORD" ]; then
+            export LFTP_PASSWORD="$FTP_PASSWORD"
+            LFTP_CMD+=(--env-password)
+          fi
+
           OPEN_CMD="open -u \"$FTP_USERNAME\" \"${scheme}://${FTP_SERVER}:${PORT}\""
 
-          echo "Testing ${PROTOCOL} login to ${FTP_SERVER}:${PORT} as '${FTP_USERNAME}' (security=${SECURITY})..."
-          if ! lftp --env-password -c "set cmd:fail-exit yes; ${OPEN_CMD}; pwd; bye"; then
-            echo "::error::FTP/FTPS login or TLS handshake failed for ${FTP_USERNAME}@${FTP_SERVER}:${PORT} (${PROTOCOL}). Check secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD and optional FTP_PROTOCOL/FTP_PORT."
+          echo "Testing ${PROTOCOL} login to ${FTP_SERVER}:${PORT} as '${FTP_USERNAME}'..."
+          if ! "${LFTP_CMD[@]}" -c "set cmd:fail-exit yes; ${OPEN_CMD}; pwd; bye"; then
+            echo "::error::${PROTOCOL^^} login failed for ${FTP_USERNAME}@${FTP_SERVER}:${PORT}. Check FTP_PASSWORD (or SSH_PRIVATE_KEY for SFTP), FTP_SERVER, FTP_USERNAME, FTP_PROTOCOL, and FTP_PORT."
             exit 1
           fi
 
           if [ -n "$SERVER_DIR" ]; then
             SERVER_DIR="${SERVER_DIR#/home/${FTP_USERNAME}/}"
-            if [ "$SERVER_DIR" = "/home/${FTP_USERNAME}" ]; then
+            if [ "$SERVER_DIR" = "/home/${FTP_USERNAME}" ] || [ "$SERVER_DIR" = "/" ]; then
               SERVER_DIR=""
             fi
           fi
 
           if [ -z "$SERVER_DIR" ]; then
             for cand in "domains/preeminents.org/public_html" "public_html" "."; do
-              if lftp --env-password -c "${OPEN_CMD}; cls -1 \"${cand}\"; bye" 2>/dev/null | tr -d '\r' | grep -qE '^(.*\/)?index\.php$'; then
+              if "${LFTP_CMD[@]}" -c "${OPEN_CMD}; cls -1 \"${cand}\"; bye" 2>/dev/null | tr -d '\r' | grep -qE '^(.*\/)?index\.php$'; then
                 SERVER_DIR="$cand"
                 echo "Auto-detected live OMP webroot: $SERVER_DIR"
                 break
               fi
             done
             if [ -z "$SERVER_DIR" ]; then
-              echo "::error::Login succeeded, but index.php was not found in domains/preeminents.org/public_html, public_html, or FTP root. Root contents:"
-              lftp --env-password -c "${OPEN_CMD}; cls -1; bye" || true
+              echo "::error::Login succeeded, but index.php was not found in domains/preeminents.org/public_html, public_html, or home root. Contents:"
+              "${LFTP_CMD[@]}" -c "${OPEN_CMD}; cls -1; bye" || true
               exit 1
             fi
           fi
@@ -259,7 +291,7 @@ jobs:
           echo "Target remote webroot: ${SERVER_DIR}"
 
           # Always sync custom deliverables (theme, .htaccess, robots.txt)
-          lftp --env-password -c "
+          "${LFTP_CMD[@]}" -c "
             set cmd:fail-exit yes;
             ${OPEN_CMD};
             cd \"${SERVER_DIR}\";
@@ -285,7 +317,7 @@ jobs:
               mkdir -p "/tmp/webroot_stage/$(dirname "$rel")"
               cp "$f" "/tmp/webroot_stage/$rel"
             done
-            lftp --env-password -c "
+            "${LFTP_CMD[@]}" -c "
               set cmd:fail-exit yes;
               ${OPEN_CMD};
               cd \"${SERVER_DIR}\";
@@ -310,7 +342,7 @@ jobs:
                 lftp_cmds="${lftp_cmds} put \"${f}\" -o \"${rel}\";"
               done
               lftp_cmds="${lftp_cmds} bye"
-              lftp --env-password -c "$lftp_cmds"
+              "${LFTP_CMD[@]}" -c "$lftp_cmds"
             elif [ "$count" -gt 300 ]; then
               echo "::notice::Skipped bulk sync of $count core OMP files on push (theme, .htaccess, and robots.txt were deployed). Run workflow manually with deploy_mode=full_runtime if you want to mirror all core files."
             fi

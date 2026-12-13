@@ -132,15 +132,16 @@ The workspace root contains `.gitignore` and `.github/workflows/deploy.yml` trac
 
 In your GitHub repository, open **Settings → Secrets and variables → Actions** and configure:
 
-1. **Repository Secrets** *(from your WebEyeSoft cPanel / DirectAdmin FTP credentials)*:
-   - `FTP_SERVER`: FTP host (for example `ftp.preeminents.org` or your WebEyeSoft server hostname)
-   - `FTP_USERNAME`: FTP account username (for example `preemine` or a dedicated FTP user)
-   - `FTP_PASSWORD`: FTP account password
+1. **Repository Secrets** *(from your WebEyeSoft DirectAdmin / SFTP credentials)*:
+   - `FTP_PASSWORD`: SFTP / FTP password for your WebEyeSoft account *(or use `SSH_PRIVATE_KEY` for key-based SFTP auth)*
+   - `SSH_PRIVATE_KEY`: *(optional)* OpenSSH private key if authenticating SFTP without a password
+   - `FTP_SERVER`: *(optional — defaults to `ftp.preeminents.org`)*
+   - `FTP_USERNAME`: *(optional — defaults to `preemine`)*
 2. **Repository Variables** *(optional overrides under **Variables** or **Secrets**)*:
-   - `FTP_SERVER_DIR`: Target webroot relative to FTP login home (auto-detects `domains/preeminents.org/public_html`, `public_html`, or `.` when unset, and automatically strips DirectAdmin `/home/<user>/` prefixes)
-   - `FTP_PROTOCOL`: `ftps` *(default)*, `ftps-legacy`, or `ftp`
-   - `FTP_PORT`: `21` *(default)* or `990` (for `ftps-legacy`)
-   - `FTP_SECURITY`: `loose` *(default, allows shared-hosting hostname certs)* or `strict`
+   - `FTP_PROTOCOL`: `sftp` *(default, matches `.vscode/sftp.json`)*, `ftps`, `ftps-legacy`, or `ftp`
+   - `FTP_PORT`: `22` *(default for `sftp`)*, `21` *(default for `ftps`/`ftp`)*, or `990` *(for `ftps-legacy`)*
+   - `FTP_SERVER_DIR`: Target webroot relative to home (auto-detects `domains/preeminents.org/public_html`, `public_html`, or `.` when unset or `/`, and automatically strips DirectAdmin `/home/<user>/` prefixes)
+   - `FTP_SECURITY`: `loose` *(default for FTPS hostnames)* or `strict`
 
 ### C. How the CI/CD Workflow Runs
 
