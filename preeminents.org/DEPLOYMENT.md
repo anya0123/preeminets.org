@@ -114,38 +114,19 @@ Edit `/home/preemine/domains/preeminents.org/public_html/config.inc.php` directl
 
 ---
 
-## 8. GitHub Repository & WebEyeSoft CI/CD Setup
+## 8. GitHub CI Validation & VS Code SFTP Deployment
 
-The workspace root contains `.gitignore` and `.github/workflows/deploy.yml` tracking all clean `public_html/` runtime code, `plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, `public/`, `migrations/*.sql`, and `DEPLOYMENT.md`, while excluding `config.inc.php`, `cache/`, `files/`, logs, dumps, and dev/test bloat.
+The workspace tracks all clean `public_html/` runtime code, `plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, `public/`, `migrations/*.sql`, and `DEPLOYMENT.md` in Git (`anya0123/preeminets.org`), while keeping `config.inc.php`, `cache/`, `files/`, logs, dumps, and `.vscode/sftp.json` out of Git.
 
-### A. Initial GitHub Push Commands
+### A. GitHub Actions Validation (`ci.yml`)
 
-1. Create a new **empty** private repository on GitHub (do **not** initialize with README, `.gitignore`, or license).
-2. From `c:\Users\anish\OneDrive\Desktop\preeminets.org`, verify/set your Git author email if needed, add your GitHub remote, and push `main`:
-   ```powershell
-   git config user.email "your-github-email@example.com"
-   git remote add origin https://github.com/<your-username>/<your-repo>.git
-   git push -u origin main
-   ```
+- Runs automatically on `push` and `pull_request` to `main` via `.github/workflows/ci.yml` (**no GitHub FTP/SFTP secrets required**).
+- Verifies secret/cache safety, required deliverables, PHP `8.2` syntax (`php -l`), XML manifests (`version.xml`, `settings.xml`), JavaScript syntax (`node --check`), and LESS compilation (`fonts.less` + `preeminent.less`).
 
-### B. Required GitHub Actions Secrets & Optional Variables
+### B. Deploying to WebEyeSoft via VS Code `.vscode/sftp.json`
 
-In your GitHub repository, open **Settings → Secrets and variables → Actions** and configure:
-
-1. **Repository Secrets** *(from your WebEyeSoft DirectAdmin / SFTP credentials)*:
-   - `FTP_PASSWORD`: SFTP / FTP password for your WebEyeSoft account *(or use `SSH_PRIVATE_KEY` for key-based SFTP auth)*
-   - `SSH_PRIVATE_KEY`: *(optional)* OpenSSH private key if authenticating SFTP without a password
-   - `FTP_SERVER`: *(optional — defaults to `ftp.preeminents.org`)*
-   - `FTP_USERNAME`: *(optional — defaults to `preemine`)*
-2. **Repository Variables** *(optional overrides under **Variables** or **Secrets**)*:
-   - `FTP_PROTOCOL`: `sftp` *(default, matches `.vscode/sftp.json`)*, `ftps`, `ftps-legacy`, or `ftp`
-   - `FTP_PORT`: `22` *(default for `sftp`)*, `21` *(default for `ftps`/`ftp`)*, or `990` *(for `ftps-legacy`)*
-   - `FTP_SERVER_DIR`: Target webroot relative to home (auto-detects `domains/preeminents.org/public_html`, `public_html`, or `.` when unset or `/`, and automatically strips DirectAdmin `/home/<user>/` prefixes)
-   - `FTP_SECURITY`: `loose` *(default for FTPS hostnames)* or `strict`
-
-### C. How the CI/CD Workflow Runs
-
-- **Pull requests to `main`:** Runs `validate` (secret/dump/cache guard, required deliverables check, PHP `8.2` `php -l`, XML check on `version.xml`/`settings.xml`, `node --check` on `js/preeminent.js`, and `Less_Parser` compile check on `fonts.less` and `preeminent.less`) without deploying.
-- **Push to `main` (`theme_and_changed` default):** Deploys `plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, plus any changed core `public_html/` runtime files (`<= 300` files per push) over `lftp` FTPS/FTP without touching live `config.inc.php`, `cache/`, or `public/`, then verifies `https://preeminents.org/plugins/themes/preeminent/version.xml` (`200`) and `/config.inc.php` (not `200`).
-- **Manual full runtime sync (`Actions → Run workflow` → `full_runtime`):** Mirrors the full tracked `public_html/` runtime tree while protecting `config.inc.php`, `cache/`, and `public/`.
-- **After template/LESS changes deploy:** Remember to clear `cache/*.css` and `cache/t_compile/*.php` on WebEyeSoft (Section 4 step 3) if production caches are stale.
+1. `.vscode/sftp.json` is preconfigured for SFTP (`ftp.preeminents.org`, port `22`, user `preemine`) with `"context": "preeminents.org/preeminents.org/public_html"` and `"remotePath": "/home/preemine/domains/preeminents.org/public_html"` *(protected `ignore` list prevents overwriting `config.inc.php` or `cache/`)*.
+2. In VS Code, right-click **`plugins/themes/preeminent`**, **`.htaccess`**, and **`robots.txt`** inside `preeminents.org/preeminents.org/public_html/` and choose **Upload** (or run **SFTP: Upload Folder / File** from the Command Palette `Ctrl+Shift+P` and enter your SSH/SFTP password when prompted).
+   - If your SFTP session is chrooted inside `/home/preemine/`, change `"remotePath"` in `.vscode/sftp.json` to `"/domains/preeminents.org/public_html"`.
+   - Set `"uploadOnSave": true` in `.vscode/sftp.json` if you want edits inside `public_html/` to upload automatically on save.
+3. After uploading theme/LESS edits, clear `cache/*.css` and `cache/t_compile/*.php` on WebEyeSoft (Section 4 step 3) and apply the SQL migrations if this is the initial theme rollout.

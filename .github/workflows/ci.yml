@@ -1,0 +1,125 @@
+name: Validate preeminents.org
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WEBROOT: preeminents.org/preeminents.org/public_html
+  THEME_DIR: preeminents.org/preeminents.org/public_html/plugins/themes/preeminent
+
+jobs:
+  validate:
+    name: Validate PHP, XML, JS, LESS & Repo Safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: bcmath, curl, dom, fileinfo, ftp, gd, intl, mbstring, mysqli, openssl, xml, zip
+          tools: none
+
+      - name: Guard against tracked secrets, dumps, or cache files
+        run: |
+          if git ls-files | grep -E '(^|/)(config\.inc\.php|\.env(\..+)?)$|\.(dump|bak|log)$|(^|/)preemine_dsd\.(sql|json)$|^preeminents\.org/preeminents\.org/public_html/cache/'; then
+            echo "::error::Sensitive config file, database dump, or cache file is tracked in Git."
+            exit 1
+          fi
+
+      - name: Verify required deliverables exist
+        run: |
+          for req in \
+            "$WEBROOT/index.php" \
+            "$WEBROOT/.htaccess" \
+            "$WEBROOT/robots.txt" \
+            "$THEME_DIR/PreeminentPlugin.php" \
+            "$THEME_DIR/version.xml" \
+            "$THEME_DIR/settings.xml" \
+            "$THEME_DIR/styles/preeminent.less" \
+            "$THEME_DIR/styles/fonts.less" \
+            "$THEME_DIR/js/preeminent.js"; do
+            test -s "$req" || { echo "::error::Missing or empty required file: $req"; exit 1; }
+          done
+
+      - name: Lint core entrypoint, tools bootstrap & Preeminent theme PHP files
+        run: |
+          php -l "$WEBROOT/index.php"
+          php -l "$WEBROOT/tools/bootstrap.php"
+          find "$THEME_DIR" -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Validate XML manifests (version.xml and settings.xml)
+        run: |
+          php -r '
+            libxml_use_internal_errors(true);
+            foreach (["version.xml", "settings.xml"] as $manifest) {
+              $path = getenv("THEME_DIR") . "/" . $manifest;
+              $xml = simplexml_load_file($path);
+              if ($xml === false) {
+                foreach (libxml_get_errors() as $err) {
+                  fwrite(STDERR, "$manifest: " . $err->message);
+                }
+                exit(1);
+              }
+              echo "XML OK: $manifest\n";
+            }
+          '
+
+      - name: Syntax-check theme JavaScript
+        run: |
+          find "$THEME_DIR" -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Compile-check theme LESS stylesheets
+        run: |
+          php -r '
+            chdir(getenv("WEBROOT"));
+            require "lib/pkp/lib/vendor/autoload.php";
+
+            $fonts = new Less_Parser(["relativeUrls" => false, "compress" => true]);
+            $fonts->parseFile("plugins/themes/preeminent/styles/fonts.less");
+            $fonts->ModifyVars(["baseUrl" => "\"https://preeminents.org\""]);
+            $fontsCss = $fonts->getCss();
+            if (strlen($fontsCss) === 0) {
+              fwrite(STDERR, "fonts.less compiled to empty CSS\n");
+              exit(1);
+            }
+
+            $parser = new Less_Parser(["relativeUrls" => false, "compress" => true]);
+            $parser->parseFile("plugins/themes/default/styles/index.less");
+            $parser->ModifyVars([
+              "baseUrl" => "\"https://preeminents.org\"",
+              "bg" => "#FFFFFF",
+              "bg-shade" => "#F4F3EF",
+              "bg-base" => "#222222",
+              "primary" => "#0071B3",
+              "primary-lift" => "#005587",
+              "text" => "#222222",
+              "text-light" => "#666666",
+              "bg-border-color" => "#DCDCDC",
+              "bg-base-border-color" => "rgba(255, 255, 255, 0.16)",
+              "font" => "\"Open Sans\", \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+              "font-heading" => "\"Lora\", Georgia, \"Times New Roman\", serif",
+              "font-site-title" => "@font",
+            ]);
+            $parser->parseFile("plugins/themes/preeminent/styles/preeminent.less");
+            $css = $parser->getCss();
+            if (strlen($css) === 0) {
+              fwrite(STDERR, "preeminent.less compiled to empty CSS\n");
+              exit(1);
+            }
+
+            echo "LESS compile OK: fonts=" . strlen($fontsCss) . " B, stylesheet=" . strlen($css) . " B\n";
+          '
