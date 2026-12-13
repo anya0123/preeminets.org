@@ -116,7 +116,7 @@ Edit `/home/preemine/domains/preeminents.org/public_html/config.inc.php` directl
 
 ## 8. GitHub Repository & WebEyeSoft CI/CD Setup
 
-The workspace root uses an allowlist `.gitignore` and `.github/workflows/deploy.yml` so the Git repository tracks **only custom project deliverables** (`plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, `migrations/*.sql`, `DEPLOYMENT.md`, and `.github/workflows/deploy.yml`). Upstream OMP core, `vendor/`, `cache/`, `files/`, `config.inc.php`, logs, and dumps are excluded.
+The workspace root contains `.gitignore` and `.github/workflows/deploy.yml` tracking all clean `public_html/` runtime code, `plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, `public/`, `migrations/*.sql`, and `DEPLOYMENT.md`, while excluding `config.inc.php`, `cache/`, `files/`, logs, dumps, and dev/test bloat.
 
 ### A. Initial GitHub Push Commands
 
@@ -136,14 +136,15 @@ In your GitHub repository, open **Settings → Secrets and variables → Actions
    - `FTP_SERVER`: FTP host (for example `ftp.preeminents.org` or your WebEyeSoft server hostname)
    - `FTP_USERNAME`: FTP account username (for example `preemine` or a dedicated FTP user)
    - `FTP_PASSWORD`: FTP account password
-2. **Repository Variables** *(optional overrides under the **Variables** tab)*:
-   - `FTP_SERVER_DIR`: Target webroot relative to FTP login home (defaults to `public_html/`; set to `./` if your FTP user logs directly into `public_html/`, or `domains/preeminents.org/public_html/` if your DirectAdmin FTP login lands in `/home/preemine/`)
+2. **Repository Variables** *(optional overrides under **Variables** or **Secrets**)*:
+   - `FTP_SERVER_DIR`: Target webroot relative to FTP login home (auto-detects `domains/preeminents.org/public_html`, `public_html`, or `.` when unset, and automatically strips DirectAdmin `/home/<user>/` prefixes)
    - `FTP_PROTOCOL`: `ftps` *(default)*, `ftps-legacy`, or `ftp`
    - `FTP_PORT`: `21` *(default)* or `990` (for `ftps-legacy`)
    - `FTP_SECURITY`: `loose` *(default, allows shared-hosting hostname certs)* or `strict`
 
 ### C. How the CI/CD Workflow Runs
 
-- **Pull requests to `main`:** Runs `validate` (secret/dump leak guard, required custom deliverables check, PHP `8.2` syntax lint on `plugins/themes/preeminent/`, XML check on `version.xml` and `settings.xml`, and `node --check` on `js/preeminent.js`) without deploying.
-- **Push to `main`** *(touching `plugins/themes/preeminent/**`, `.htaccess`, `robots.txt`, or `.github/workflows/deploy.yml`)* or **manual `Run workflow`**: Runs `validate`, then deploys `plugins/themes/preeminent/`, `.htaccess`, and `robots.txt` via FTPS/FTP without modifying live OMP core, `config.inc.php`, `cache/`, or `public/`.
+- **Pull requests to `main`:** Runs `validate` (secret/dump/cache guard, required deliverables check, PHP `8.2` `php -l`, XML check on `version.xml`/`settings.xml`, `node --check` on `js/preeminent.js`, and `Less_Parser` compile check on `fonts.less` and `preeminent.less`) without deploying.
+- **Push to `main` (`theme_and_changed` default):** Deploys `plugins/themes/preeminent/`, `.htaccess`, `robots.txt`, plus any changed core `public_html/` runtime files (`<= 300` files per push) over `lftp` FTPS/FTP without touching live `config.inc.php`, `cache/`, or `public/`, then verifies `https://preeminents.org/plugins/themes/preeminent/version.xml` (`200`) and `/config.inc.php` (not `200`).
+- **Manual full runtime sync (`Actions → Run workflow` → `full_runtime`):** Mirrors the full tracked `public_html/` runtime tree while protecting `config.inc.php`, `cache/`, and `public/`.
 - **After template/LESS changes deploy:** Remember to clear `cache/*.css` and `cache/t_compile/*.php` on WebEyeSoft (Section 4 step 3) if production caches are stale.
